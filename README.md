@@ -22,6 +22,8 @@ Estas preguntas aparecen al crear cada sala. Puedes editarlas para una ocasión 
 
 Consulta [TESTING.md](TESTING.md) para probar todo el recorrido.
 
+Para reuniones de hasta **24 jugadores**, usa **Una pregunta + reflexión**. Espera a que entren todos antes de comenzar. La televisión organiza los nombres y las gráficas en columnas; al final puedes alternar entre **Ver votos** y **Ver respuestas**, con páginas para leer todas las participaciones. Usa pantalla completa y zoom al 100 %. En el celular, desplázate para encontrar todos los nombres.
+
 ## Ejecutar en tu computadora
 
 Requiere Node.js 22 o posterior. En PowerShell:

@@ -82,3 +82,41 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+.player-name { min-width: 0; overflow-wrap: anywhere; }
+.player-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.vote-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem 1.25rem; text-align: left; }
+.vote-row { min-width: 0; display: grid; gap: .3rem; align-content: start; }
+.reflection-phase-content { min-width: 0; }
+.reflection-game .reflection-button { white-space: normal; overflow-wrap: anywhere; min-height: 44px; }
+@media (min-width: 1024px) {
+  .reflection-tv.large-group { max-width: 1440px; display: flex; flex-direction: column; gap: .75rem; }
+  .reflection-tv.large-group > * { margin-block: 0; }
+  .reflection-tv.large-group .player-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .reflection-tv.large-group .reflection-lobby { padding: 1.5rem; gap: 1.5rem; }
+  .reflection-tv.large-group .reflection-lobby h1 { font-size: 2.5rem; }
+  .reflection-tv.large-group .reflection-lobby > div { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .reflection-tv.large-group .reflection-lobby > div > * { margin-block: 0; }
+  .reflection-tv.large-group .reflection-lobby .player-grid { width: 100%; }
+  .reflection-tv.large-group .player-grid > * { padding: .5rem; font-size: 1rem; }
+  .reflection-tv.large-group .reflection-round-card { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: center; padding: 1.5rem; }
+  .reflection-tv.large-group .reflection-round-card > * { margin-block: 0; }
+  .reflection-tv.large-group .reflection-context blockquote { font-size: clamp(1.25rem, 2vw, 2rem); }
+  .reflection-tv.large-group .reflection-prompt h2 { font-size: clamp(1.5rem, 2.5vw, 2.5rem); }
+  .reflection-tv.large-group .reflection-prompt img { max-height: 18vh; }
+  .reflection-tv.large-group .vote-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem 1.25rem; }
+  .reflection-tv.large-group .reflection-final { padding: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .75rem 1.5rem; }
+  .reflection-tv.large-group .reflection-final > * { margin-block: 0; }
+  .reflection-tv.large-group .reflection-final > h1 { grid-column: 1; grid-row: 1; }
+  .reflection-tv.large-group .reflection-final > .reflection-prompt { grid-column: 1; grid-row: 2; }
+  .reflection-tv.large-group .reflection-final > [aria-label="Vista de resultados"] { grid-column: 2; grid-row: 1 / 3; flex-direction: column; }
+  .reflection-tv.large-group .reflection-final > [aria-label="Votos recibidos por cada persona"],
+  .reflection-tv.large-group .reflection-final > .grid,
+  .reflection-tv.large-group .reflection-final > nav { grid-column: 1 / -1; }
+  .reflection-tv.large-group .reflection-final > p { grid-column: 1; }
+  .reflection-tv.large-group .reflection-final > a { grid-column: 2; }
+  .reflection-tv.large-group .reflection-final .vote-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .reflection-tv.large-group .reflection-final .reflection-prompt:has(img) { display: flex; align-items: center; gap: 1rem; }
+  .reflection-tv.large-group .reflection-final .reflection-prompt img { max-height: 12vh; }
+  .reflection-tv.large-group .reflection-phase-content h3 { font-size: clamp(1.5rem, 2.5vw, 2.5rem); }
+}

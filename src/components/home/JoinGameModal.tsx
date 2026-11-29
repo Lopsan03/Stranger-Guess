@@ -100,7 +100,7 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
           });
           // Writing the room serializes joins with the host's start transaction.
           tx.update(roomRef, { total_players: (room.data().total_players || 0) + 1 });
-        });
+        }, { maxAttempts: 30 });
       } catch (err) {
         throw err;
       }

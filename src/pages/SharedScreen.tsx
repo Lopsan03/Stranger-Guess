@@ -102,7 +102,7 @@ export default function SharedScreen() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center p-8 overflow-hidden">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 md:p-6">
       <AnimatePresence mode="wait">
         <motion.div
           key={room.settings.mode === 'reflection' ? 'reflection' : room.status}

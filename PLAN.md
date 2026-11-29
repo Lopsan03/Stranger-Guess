@@ -10,3 +10,4 @@
 6. Avanzar únicamente cuando el anfitrión pulse Siguiente persona. Terminar con los votos acumulados y las respuestas.
 7. Verificar recuperación al recargar, duplicados, ausencia de respuestas, acceso tardío, pantallas de celular y televisión, y funcionamiento del modo clásico.
 8. Publicar en main, comprobar Vercel producción y mantener la guía de pruebas en español.
+9. Validar el modo familiar con 24 sesiones simultáneas, 24 respuestas y 552 votos. Adaptar la televisión a 720p/1080p y paginar las respuestas finales; conservar la reflexión manual y el acceso desde celulares.

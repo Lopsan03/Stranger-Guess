@@ -26,7 +26,7 @@ export default function Home() {
           className="space-y-6"
         >
           <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 text-[10px] uppercase font-bold tracking-widest text-muted-foreground">
-            <span>🎮</span> Para 2 a 12 jugadores · Para jugar en familia
+            <span>🎮</span> Para 2 a 24 jugadores · Para jugar en familia
           </div>
 
           <h2 className="font-display text-6xl sm:text-8xl flex flex-col leading-[0.9] tracking-tight">

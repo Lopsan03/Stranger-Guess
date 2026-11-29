@@ -62,7 +62,8 @@ export async function submitReflectionAnswer(expected: GameRoom, player: Player,
     tx.set(ref, { room_code: room.room_code, round_number: room.current_round, question_id: room.current_question!.id,
       player_id: player.id, player_session_id: player.session_id, answer_text: text.trim(), is_revealed: false,
       reveal_order: room.participant_ids.indexOf(player.id!) });
-    tx.update(roomRef, { answers_submitted: room.answers_submitted + 1 });
+    // Count from answer snapshots; avoid 24 clients contending on one room write.
+    // The host stores the final count when closing the answering phase.
   });
 }
 

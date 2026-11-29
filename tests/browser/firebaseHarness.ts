@@ -7,10 +7,13 @@ export async function expire(code: string) {
   await updateDoc(doc(db, 'rooms', code), { phase_started_at: new Date(Date.now() - 600000).toISOString() });
 }
 export async function cleanup(code: string) {
-  const batch = writeBatch(db);
+  let batch = writeBatch(db), count = 0;
   for (const name of ['answers', 'guesses', 'players']) {
     const snap = await getDocs(query(collection(db, name), where('room_code', '==', code)));
-    snap.forEach(d => batch.delete(d.ref));
+    for (const d of snap.docs) {
+      batch.delete(d.ref);
+      if (++count === 400) { await batch.commit(); batch = writeBatch(db); count = 0; }
+    }
   }
   batch.delete(doc(db, 'rooms', code)); await batch.commit();
 }
