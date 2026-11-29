@@ -8,7 +8,7 @@ export function phaseDuration(room: GameRoom) {
   switch (room.reflection_phase) {
     case 'answer': return room.settings.answer_timer || 60;
     case 'guess': return room.settings.guess_timer;
-    case 'reveal': return room.settings.results_timer || 30;
+    case 'reveal': return 0;
     case 'results': return room.settings.results_timer || 30;
     default: return 0;
   }

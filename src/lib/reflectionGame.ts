@@ -46,7 +46,9 @@ export async function advanceReflection(expected: GameRoom, players: Player[], m
           : { current_answer_index: 0, reflection_phase: 'reveal', status: GameStatus.REVEALING });
         break;
       }
-      case 'reveal': Object.assign(patch, { reflection_phase: 'discussion', status: GameStatus.ROUND_RESULTS }); break;
+      case 'reveal':
+        if (!manual) return;
+        Object.assign(patch, { reflection_phase: 'discussion', status: GameStatus.ROUND_RESULTS }); break;
       case 'discussion': {
         if (!manual) return;
         const next = room.current_answer_index + 1;

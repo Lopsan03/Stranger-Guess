@@ -26,7 +26,7 @@ export default function ReflectionSetup({ onClose }: { onClose: () => void }) {
   const [image, setImage] = useState('');
   const [reflection, setReflection] = useState(FAMILY_REFLECTION);
   const [answerTimer, setAnswerTimer] = useState(FAMILY_ANSWER_SECONDS);
-  const [resultsTimer, setResultsTimer] = useState(30);
+
   const [busy, setBusy] = useState(false);
   const [imageBusy, setImageBusy] = useState(false);
   const [error, setError] = useState('');
@@ -41,7 +41,7 @@ export default function ReflectionSetup({ onClose }: { onClose: () => void }) {
         if ((await tx.get(ref)).exists()) throw new Error("El código de sala ya está en uso. Inténtalo de nuevo.");
         tx.set(ref, { room_code: code, host_id: sessionId, status: GameStatus.LOBBY,
           settings: { mode: 'reflection', num_rounds: 1, category: 'reflection', answer_timer: answerTimer, guess_timer: 30,
-            reflection_question: reflection.trim(), results_timer: resultsTimer },
+            reflection_question: reflection.trim(), results_timer: 30 },
           current_round: 1, current_question: prompt, current_answer_index: 0,
           used_question_ids: ['custom'], phase_started_at: new Date().toISOString(), answers_submitted: 0, guesses_submitted: 0, total_players: 0 });
         tx.set(doc(db, 'players', playerId), { room_code: code, nickname: "Anfitrión", avatar_color: 'purple', avatar_icon: '🎙️',
@@ -65,7 +65,7 @@ export default function ReflectionSetup({ onClose }: { onClose: () => void }) {
       <label className="block space-y-2"><span>Pregunta para conversar</span><textarea className="reflection-input" value={reflection} maxLength={500} onChange={e => setReflection(e.target.value)} /></label>
       <button type="button" className="text-sm text-cyan-300 underline" onClick={() => { setQuestion(FAMILY_QUESTION); setReflection(FAMILY_REFLECTION); setAnswerTimer(FAMILY_ANSWER_SECONDS); setImage(''); }}>Restaurar preguntas de la familia</button>
       <label className="flex items-center justify-between gap-4"><span>Tiempo para responder</span><select className="reflection-input w-auto" value={answerTimer} onChange={e => setAnswerTimer(Number(e.target.value))}><option value={60}>1 minuto</option><option value={180}>3 minutos</option><option value={300}>5 minutos</option></select></label>
-      <label className="flex items-center justify-between gap-4"><span>Mostrar los resultados durante</span><select className="reflection-input w-auto" value={resultsTimer} onChange={e => setResultsTimer(Number(e.target.value))}><option value={30}>30 segundos</option><option value={60}>60 segundos</option></select></label>
+      <p className="text-white/65">Los resultados y la reflexión avanzan cuando el anfitrión pulse Continuar.</p>
       <p className="text-sm text-white/60">La conversación no tiene cronómetro. Mantén abierta la pantalla del anfitrión durante todo el juego.</p>
       {error && <p role="alert" className="text-rose-300">{error}</p>}
       <button className="reflection-button w-full" disabled={busy || imageBusy || (!question.trim() && !image) || !reflection.trim()} onClick={create}>{busy ? "Creando sala…" : "Crear sala familiar"}</button>

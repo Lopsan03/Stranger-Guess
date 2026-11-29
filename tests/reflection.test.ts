@@ -16,7 +16,7 @@ test('discussion has no timer and answering honors the configured duration', () 
   assert.equal(phaseDuration(familyRoom), 180);
   assert.equal(secondsLeft(room.phase_started_at, phaseDuration(familyRoom), Date.parse('2026-01-01T00:01:00Z')), 120);
   assert.equal(phaseDuration({ ...room, reflection_phase: 'discussion' }), 0);
-  assert.equal(phaseDuration({ ...room, reflection_phase: 'reveal' }), 60);
+  assert.equal(phaseDuration({ ...room, reflection_phase: 'reveal' }), 0);
 });
 test('phase comparison rejects stale screens and old answer indexes', () => {
   assert.equal(samePhase(room, { ...room }), true);

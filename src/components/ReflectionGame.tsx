@@ -7,14 +7,20 @@ import { advanceReflection, submitReflectionAnswer, submitReflectionGuess } from
 import { phaseDuration, secondsLeft, voteTotals } from '../lib/reflectionLogic';
 import QRCode from './shared/QRCode';
 
-function VoteGraph({ players, guesses }: { players: Player[]; guesses: Guess[] }) {
+function VoteGraph({ players, guesses, screen, answerId }: { players: Player[]; guesses: Guess[]; screen: boolean; answerId?: string }) {
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [answerId]);
+  const size = screen ? 6 : 3;
+  const pages = Math.ceil(players.length / size);
+  const colors = ['#ef4444', '#3b82f6', '#fbbf24', '#22c55e', '#a855f7', '#f97316'];
   const totals = voteTotals(players, guesses), max = Math.max(1, ...totals.map(t => t.votes));
   return <div className="space-y-3 w-full" aria-label="Votos recibidos por cada persona">
-    <div className="vote-grid">{totals.map(({ player, votes }) => <div key={player.id} className="vote-row" data-testid="vote-row">
-      <div className="flex justify-between items-start gap-2"><span className="player-name text-base">{player.nickname}</span><span className="tabular-nums shrink-0">{votes}</span></div>
-      <div className="bg-white/5 rounded-full h-2 overflow-hidden"><div className="bg-cyan-400 h-full rounded-full transition-all" style={{ width: `${100 * votes / max}%` }} /></div>
+    <div className="vote-columns" style={{ gridTemplateColumns: `repeat(${Math.min(size, players.length) || 1}, minmax(0, 1fr))` }}>{totals.slice(page * size, (page + 1) * size).map(({ player, votes }) => <div key={player.id} className="vote-column" data-testid="vote-row" aria-label={`${player.nickname}: ${votes} votos`}>
+      <div className="vote-track"><div className="vote-bar" style={{ height: `${100 * votes / max}%`, backgroundColor: colors[players.findIndex(p => p.id === player.id) % colors.length] }}><span className="vote-number tabular-nums">{votes}</span></div></div>
+      <span className="player-name vote-label">{player.nickname}</span>
     </div>)}</div>
-    <p className="text-sm text-white/60">Cantidad de votos recibidos; no son puntos. {guesses.length === 0 ? "No se registraron votos." : `${guesses.length} votos en total.`}</p>
+    {pages > 1 && <nav className="vote-pages" aria-label="Páginas de la gráfica"><button disabled={page === 0} onClick={() => setPage(p => p - 1)}>← Anteriores</button><span>Grupo {page + 1} de {pages}</span><button disabled={page + 1 >= pages} onClick={() => setPage(p => p + 1)}>Más jugadores →</button></nav>}
+    <p className="text-sm text-white/60">{guesses.length === 0 ? "No se registraron votos." : `${guesses.length} ${guesses.length === 1 ? 'voto' : 'votos'} en total.`} Los votos no son puntos.</p>
   </div>;
 }
 
@@ -35,7 +41,7 @@ export default function ReflectionGame({ room, players: livePlayers, player }: {
   const ownGuess = currentGuesses.find(g => g.guesser_player_id === player?.id);
   const phase = room.reflection_phase;
   const remaining = secondsLeft(room.phase_started_at, phaseDuration(room), now);
-  const timed = phase && ['answer', 'guess', 'reveal', 'results'].includes(phase);
+  const timed = phase && ['answer', 'guess', 'results'].includes(phase);
   const largeGroup = players.length > 12;
   const activeAnswerId = room.answer_ids?.[room.current_answer_index];
   const answerPageSize = 1;
@@ -111,7 +117,7 @@ export default function ReflectionGame({ room, players: livePlayers, player }: {
         <p className="text-white/60">Respuesta {room.current_answer_index + 1} de {room.answer_ids?.length}</p>
         <div className="reflection-round-card glass rounded-3xl p-6 sm:p-10 space-y-6"><div className="reflection-context space-y-5">{prompt}<blockquote className="text-2xl sm:text-4xl font-medium break-words text-cyan-200">“{current?.answer_text || "Cargando respuesta…"}”</blockquote></div><div className="reflection-phase-content space-y-5">
           {phase === 'guess' ? <><h3 className="font-display text-4xl">¿Quién escribió esto?</h3>{screen ? <><div className="player-grid">{players.map(p => <span className="player-name bg-white/5 px-4 py-2 rounded-xl" key={p.id}>{!(screen && largeGroup) && p.avatar_icon} {p.nickname}</span>)}</div><p>{currentGuesses.length} de {Math.max(0, players.length - 1)} votos recibidos</p></> : current?.player_id === player?.id ? <p>Esta es tu respuesta. ¡Guarda el secreto hasta ver los resultados!</p> : ownGuess ? <p className="text-cyan-300">¡Voto registrado! Mira la televisión.</p> : <div className="grid grid-cols-2 gap-3">{players.filter(p => p.id !== player?.id).map(p => <button className="reflection-button player-name bg-white/10" disabled={busy || remaining === 0 || !current} key={p.id} onClick={() => submit(() => submitReflectionGuess(room, player!, p.id!))}>{p.avatar_icon} {p.nickname}</button>)}</div>}</>
-            : <><h3 className="font-display text-4xl">{author?.nickname || "Jugador"} escribió esto</h3>{phase === 'reveal' ? <><p className="text-white/65">¿Por quién votaron?</p><VoteGraph players={players} guesses={currentGuesses} /></> : <div className="space-y-5 border-t border-white/10 pt-6"><p className="text-sm uppercase tracking-widest text-cyan-300">Momento de compartir · {author?.nickname}: es tu turno</p><h3 className="font-display text-3xl sm:text-5xl break-words">{room.settings.reflection_question}</h3><p className="text-white/65">Comparte en voz alta. Tómate tu tiempo: no hay cronómetro.</p>{host ? <button className="reflection-button" disabled={busy} onClick={() => advance(true)}>{room.current_answer_index + 1 < (room.answer_ids?.length || 0) ? "Siguiente persona" : "Terminar conversación"}</button> : <p>El anfitrión continuará cuando la persona termine de hablar.</p>}</div>}</>}
+            : <><h3 className="font-display text-4xl">{author?.nickname || "Jugador"} escribió esto</h3>{phase === 'reveal' ? <><p className="text-white/65">¿Por quién votaron?</p><VoteGraph answerId={current?.id} players={players} guesses={currentGuesses} screen={screen} />{host ? <button className="reflection-button" disabled={busy} onClick={() => advance(true)}>Continuar a la reflexión →</button> : <p className="text-white/65">El anfitrión continuará a la reflexión.</p>}</> : <div className="space-y-5 border-t border-white/10 pt-6"><p className="text-sm uppercase tracking-widest text-cyan-300">Momento de compartir · {author?.nickname}: es tu turno</p><h3 className="font-display text-3xl sm:text-5xl break-words">{room.settings.reflection_question}</h3><p className="text-white/65">Comparte en voz alta. Tómate tu tiempo: no hay cronómetro.</p>{host ? <button className="reflection-button" disabled={busy} onClick={() => advance(true)}>{room.current_answer_index + 1 < (room.answer_ids?.length || 0) ? "Siguiente persona" : "Terminar conversación"}</button> : <p>El anfitrión continuará cuando la persona termine de hablar.</p>}</div>}</>}
         </div></div>
       </>}
       {(phase === 'results' || phase === 'finished') && <div className="reflection-final glass rounded-3xl p-6 sm:p-10 space-y-6">

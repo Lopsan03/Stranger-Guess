@@ -75,9 +75,9 @@ test('24 players: concurrent joins and answers, 552 votes, complete TV and phone
     for (let round = 0; round < 24; round++) {
       await expect(page.getByText('¿Por quién votaron?')).toBeVisible();
       await expect(page.getByText('23 votos en total.', { exact: false })).toBeVisible();
-      await expect(page.getByTestId('vote-row')).toHaveCount(24);
+      await expect(page.getByTestId('vote-row')).toHaveCount(6);
       if (round === 0) await fitsTV(page, 'graph');
-      await expire(page, code);
+      await page.getByRole('button', { name: 'Continuar a la reflexión →' }).click();
       await expect(page.getByText('Comparte en voz alta.', { exact: false })).toBeVisible();
       await expect(page.getByRole('timer')).toHaveCount(0);
       if (round === 0) await fitsTV(page, 'discussion');

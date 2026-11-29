@@ -84,6 +84,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .player-name { min-width: 0; overflow-wrap: anywhere; }
+.vote-columns { display: grid; gap: clamp(6px, 1vw, 24px); padding-top: 2.5rem; }
+.vote-column { min-width: 0; text-align: center; }
+.vote-track { height: clamp(110px, 19vh, 380px); display: flex; align-items: flex-end; border-bottom: 3px solid #ffffff50; }
+.vote-bar { position: relative; width: 100%; border-radius: 10px 10px 0 0; box-shadow: inset 0 -8px 0 #0002; transition: height .5s ease; }
+.vote-number { position: absolute; bottom: 100%; left: 0; width: 100%; padding-bottom: .35rem; font-size: clamp(1.4rem, 2vw, 4rem); font-weight: 800; color: white; }
+.vote-label { display: block; padding-top: .6rem; font-size: clamp(.85rem, 1.1vw, 2.8rem); line-height: 1.25; font-weight: 600; }
+.vote-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; font-size: .9em; }
+.vote-pages button { min-height: 44px; padding: .4rem .7rem; border-radius: .7rem; background: #ffffff15; }
+.vote-pages button:disabled { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .vote-bar { transition: none; } }
 .player-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .vote-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem 1.25rem; text-align: left; }
 .vote-row { min-width: 0; display: grid; gap: .3rem; align-content: start; }

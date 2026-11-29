@@ -96,6 +96,11 @@ test('TV + phones: image, QR join, answers, votes, manual reflection, refresh, r
       }
       await page.screenshot({ path: `test-results/tv-graph-${round}.png`, fullPage: true });
       await expire(page, code);
+      await page.reload();
+      await expect(page.getByRole('timer')).toHaveCount(0);
+      await expect(page.getByText('¿Por quién votaron?')).toBeVisible();
+      await expect(phones[0].getByRole('button', { name: 'Continuar a la reflexión →' })).toHaveCount(0);
+      await page.getByRole('button', { name: 'Continuar a la reflexión →' }).click();
       await expect(page.getByText('Comparte en voz alta.', { exact: false })).toBeVisible();
       await expect(page.getByRole('timer')).toHaveCount(0);
       await expect(page.getByRole('heading', { name: FAMILY_REFLECTION })).toBeVisible();

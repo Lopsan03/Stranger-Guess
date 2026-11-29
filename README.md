@@ -16,7 +16,7 @@ Estas preguntas aparecen al crear cada sala. Puedes editarlas para una ocasión 
 3. Cada jugador escanea el QR con su celular, elige **Buscar sala**, escribe su nombre y entra al juego.
 4. Cuando estén todos, el anfitrión pulsa **Comenzar pregunta**. Se necesitan al menos dos jugadores.
 5. Todos escriben una respuesta. El juego avanza cuando todos respondan o se agote el tiempo. Después se adivinan **todas** las respuestas, una por una; cada votación termina cuando todos los demás voten o venza el contador.
-6. Solo después de adivinar todas se revela el autor y la gráfica de la primera respuesta durante 30 o 60 segundos, según la configuración.
+6. Solo después de adivinar todas se revela el autor y una gráfica de barras verticales de colores. Los resultados no tienen cronómetro: el anfitrión pulsa **Continuar a la reflexión**. Con más de seis personas, **Más jugadores** permite recorrer la gráfica sin reducir los nombres.
 7. Aparece la pregunta para conversar. La persona comparte su experiencia en voz alta; no escribe otra respuesta en el celular.
 8. Cuando termine de hablar, el anfitrión pulsa **Siguiente persona** para ver el resultado y la reflexión de esa persona. Al terminar la última participación, pulsa **Terminar conversación**. El repaso final muestra una sola respuesta por página.
 
