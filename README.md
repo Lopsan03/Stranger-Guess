@@ -36,7 +36,7 @@ npm.cmd run dev
 
 Para conectar celulares en la misma red wifi, abre en la computadora la dirección **Network** que imprime Vite antes de crear la sala. Un QR generado desde localhost no funciona en otro dispositivo. Usa la dirección pública para jugar por internet.
 
-La configuración de Firebase está en `firebase-applet-config.json`. Deben estar habilitadas la autenticación anónima y Firestore. No hace falta una clave de Gemini. Mantén abierta y activa la pantalla del anfitrión.
+La configuración de Firebase está en `firebase-applet-config.json`. Producción utiliza el proyecto **Family** (`family-4428b`), con plan Spark, autenticación anónima y Firestore. Después del cambio de proyecto, recarga todos los dispositivos y crea una sala nueva; los códigos del proyecto anterior no se transfieren. No hace falta una clave de Gemini. Mantén abierta y activa la pantalla del anfitrión.
 
 ## Verificación automática
 
