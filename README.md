@@ -1,20 +1,48 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Stranger Guess
 
-# Run and deploy your AI Studio app
+A shared TV game with phone controllers. **Start Game** opens Classic mode. **One question + reflection** runs a custom question, author guessing, vote graphs, and untimed spoken reflection.
 
-This contains everything you need to run your app locally.
+## Run locally
 
-View your app in AI Studio: https://ai.studio/apps/273562a0-0243-474a-b3d7-3302a816335e
+Requires Node.js 22+ and npm. In PowerShell use `npm.cmd` if execution policy blocks `npm.ps1`.
 
-## Run Locally
+```powershell
+cd C:\Users\david\Stranger-Guess
+npm.cmd ci
+npm.cmd run dev
+```
 
-**Prerequisites:**  Node.js
+Open http://localhost:3000. For phones on the same Wi-Fi, open the **Network** URL printed by Vite on the host before creating a room. A QR generated from localhost cannot work on another device. Allow the server through Windows Firewall if needed. Remote players need the deployed HTTPS URL.
 
+Firebase configuration is in `firebase-applet-config.json`. Anonymous Authentication and Firestore must be enabled. No Gemini key is needed. Keep the host browser open and awake.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Tests and instructions
+
+See [TESTING.md](TESTING.md) for the step-by-step host/phone acceptance test and verification record. See [PLAN.md](PLAN.md) for the implementation plan.
+
+```powershell
+npm.cmd test
+npm.cmd run lint
+npm.cmd run build
+```
+
+`lint` runs TypeScript checking. Live browser tests require Google Chrome and network access to Firebase. They create real isolated test rooms and delete their records afterward. Opt in explicitly:
+
+```powershell
+$env:LIVE_GAME_TEST='1'
+npm.cmd run test:browser
+```
+
+Screenshots are in ignored `test-results/`. One test waits the actual 60 seconds; other phases shorten stored deadlines for speed.
+
+## GitHub and Vercel
+
+The intended production branch is `main`. Verify this in the existing Vercel project's Git settings. Framework: Vite. Build: `npm run build`. Output: `dist`. `vercel.json` handles direct join/screen/play URLs.
+
+After deployment, repeat the manual acceptance test on HTTPS, including opening a QR link on a phone. A local build does not verify Vercel's connection, production-branch setting, or Firebase authorization of the deployed domain.
+
+## Limits
+
+- Automatic transitions require the host browser to remain open. Reopening resumes from the stored phase. Devices should use automatic clock settings.
+- The existing Firestore rules allow any anonymously authenticated client to read/write game data. UI guards prevent normal duplicate/deadline mistakes, not hostile custom clients. Private answers and tamper-resistant public play require backend-enforced rules and server-side transitions.
+- The original Classic engine remains. The new transactional phase engine applies to reflection rooms; this is not a complete audit of every Classic path.

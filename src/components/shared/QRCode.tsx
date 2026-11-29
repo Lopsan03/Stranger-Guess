@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import QR from 'qrcode';
 
 interface QRCodeProps {
   value: string;
@@ -9,8 +10,9 @@ export default function QRCode({ value, size = 150 }: QRCodeProps) {
   const [url, setUrl] = useState('');
 
   useEffect(() => {
-    const encodedValue = encodeURIComponent(value);
-    setUrl(`https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodedValue}&bgcolor=050508&color=ffffff&margin=10`);
+    let active = true;
+    QR.toDataURL(value, { width: size, margin: 4, errorCorrectionLevel: 'M' }).then(data => { if (active) setUrl(data); });
+    return () => { active = false; };
   }, [value, size]);
 
   return (

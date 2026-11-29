@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ArrowRight, Hash, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { collection, query, where, getDocs, doc, setDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, getDoc, runTransaction } from 'firebase/firestore';
 import { db, authReady } from '../../lib/firebase';
 import { getSessionId, setPlayerData, handleFirestoreError } from '../../lib/gameUtils';
 import { PlayerStatus, OperationType } from '../../types';
@@ -42,8 +42,15 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
         setError('Room not found! Check the code.');
       } else {
         const roomData = snap.docs[0].data();
-        if (roomData.status === 'game_over') {
+        const existing = await getDoc(doc(db, 'players', `${getSessionId()}_${code.toUpperCase()}`));
+        if (existing.exists() && existing.data().status === PlayerStatus.ACTIVE) {
+          const p = existing.data();
+          setPlayerData({ playerId: existing.id, sessionId: getSessionId(), roomCode: code.toUpperCase(), isHost: p.is_host });
+          navigate(`/${p.is_host ? 'screen' : 'play'}/${code.toUpperCase()}`);
+        } else if (roomData.status === 'game_over') {
           setError('This game has already ended.');
+        } else if (roomData.settings?.mode === 'reflection' && roomData.status !== 'lobby') {
+          setError('This question has started. Join the next room when the host creates it.');
         } else {
           setStep(2);
         }
@@ -56,7 +63,9 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
   };
 
   const handleJoin = async () => {
+    if (!nickname.trim() || loading) return;
     setLoading(true);
+    setError('');
     try {
       await authReady;
       const sessionId = getSessionId();
@@ -66,9 +75,20 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
       const playerRef = doc(db, 'players', playerId);
       
       try {
-        await setDoc(playerRef, {
+        await runTransaction(db, async tx => {
+          const existing = await tx.get(playerRef);
+          const roomRef = doc(db, 'rooms', codeUpper);
+          const room = await tx.get(roomRef);
+          if (!room.exists()) throw new Error('This room no longer exists.');
+          if (existing.exists()) {
+            if (existing.data().status === PlayerStatus.KICKED) throw new Error('You cannot rejoin this room.');
+            return;
+          }
+          if (room.data().settings?.mode === 'reflection' && room.data().status !== 'lobby') throw new Error('This question has already started.');
+          if (room.data().status === 'game_over') throw new Error('This game has ended.');
+          tx.set(playerRef, {
           room_code: codeUpper,
-          nickname,
+          nickname: nickname.trim(),
           avatar_color: avatarColor,
           avatar_icon: avatarIcon,
           score: 0,
@@ -77,9 +97,12 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
           is_ready: false,
           status: PlayerStatus.ACTIVE,
           round_score: 0
-        }, { merge: true });
+          });
+          // Writing the room serializes joins with the host's start transaction.
+          tx.update(roomRef, { total_players: (room.data().total_players || 0) + 1 });
+        });
       } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, `players/${playerId}`);
+        throw err;
       }
 
       setPlayerData({
@@ -91,7 +114,7 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
 
       navigate(`/play/${codeUpper}`);
     } catch (err) {
-      setError('Failed to join game.');
+      setError(err instanceof Error ? err.message : 'Failed to join game.');
     } finally {
       setLoading(false);
     }
@@ -163,6 +186,7 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
                 exit={{ opacity: 0, x: -20 }}
                 className="space-y-6"
               >
+                {error && <p role="alert" className="text-rose-300">{error}</p>}
                 <div className="space-y-2">
                   <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Your Nickname</label>
                   <div className="relative">
@@ -188,7 +212,7 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
 
                 <button 
                   onClick={handleJoin}
-                  disabled={loading || !nickname}
+                  disabled={loading || !nickname.trim()}
                   className="w-full bg-accent text-white font-display text-2xl py-5 rounded-2xl transition-all shadow-xl hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 group neon-glow-cyan"
                 >
                   {loading ? 'Joining...' : '🎉 Join Game!'}

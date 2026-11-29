@@ -8,8 +8,17 @@ import Home from './pages/Home';
 import SharedScreen from './pages/SharedScreen';
 import Controller from './pages/Controller';
 import QuickJoin from './pages/QuickJoin';
+import { useEffect, useState } from 'react';
+import { authReady } from './lib/firebase';
 
 export default function App() {
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState(false);
+  useEffect(() => { authReady.then(() => setReady(true)).catch(() => setError(true)); }, []);
+  if (!ready) return <div className="min-h-screen flex flex-col items-center justify-center gap-5 p-6 text-center">
+    <h1 className="font-display text-4xl">STRANGER GUESS</h1>
+    {error ? <><p role="alert">Could not connect to the game service. Check your connection and try again.</p><button className="reflection-button" onClick={() => location.reload()}>Reconnect</button></> : <p>Connecting to the game…</p>}
+  </div>;
   return (
     <Router>
       <div className="min-h-screen bg-[#050508] relative overflow-hidden">

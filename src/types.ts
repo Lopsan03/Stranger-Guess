@@ -14,6 +14,9 @@ export enum PlayerStatus {
 }
 
 export interface GameSettings {
+  mode?: 'classic' | 'reflection';
+  reflection_question?: string;
+  results_timer?: number;
   num_rounds: number;
   category: string;
   answer_timer: number;
@@ -21,12 +24,17 @@ export interface GameSettings {
 }
 
 export interface Question {
+  image?: string;
   id: string;
   category: string;
   text: string;
 }
 
 export interface GameRoom {
+  participant_ids?: string[];
+  answer_ids?: string[];
+  reflection_phase?: 'answer' | 'guess' | 'reveal' | 'discussion' | 'results' | 'finished';
+  original_question?: Question;
   id?: string;
   room_code: string;
   host_id: string;

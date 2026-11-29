@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Rocket, Target, Users, Play, Trophy, HelpCircle, MessageCircle, Heart, Lightbulb } from 'lucide-react';
 import CreateGameModal from '../components/home/CreateGameModal';
 import JoinGameModal from '../components/home/JoinGameModal';
+import ReflectionSetup from '../components/home/ReflectionSetup';
 
 export default function Home() {
   const [isJoinModalOpen, setJoinModalOpen] = useState(false);
   const [isCreateModalOpen, setCreateModalOpen] = useState(false);
+  const [reflectionOpen, setReflectionOpen] = useState(false);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 sm:p-12">
@@ -61,6 +63,11 @@ export default function Home() {
           </button>
         </motion.div>
 
+        <button onClick={() => setReflectionOpen(true)} className="glass rounded-3xl p-6 w-full max-w-xl text-left hover:border-cyan-400/50 transition-colors">
+          <span className="text-cyan-300 text-sm uppercase tracking-widest">New · Hosted conversation</span>
+          <h3 className="font-display text-3xl mt-2">One question + reflection</h3>
+          <p className="text-white/65 mt-2">Bring a question or picture. Answer, guess, and make space for everyone's story.</p>
+        </button>
         {/* Feature Cards */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -106,6 +113,7 @@ export default function Home() {
 
       {/* Modals */}
       <AnimatePresence>
+        {reflectionOpen && <ReflectionSetup onClose={() => setReflectionOpen(false)} />}
         {isCreateModalOpen && (
           <CreateGameModal onClose={() => setCreateModalOpen(false)} />
         )}

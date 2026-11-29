@@ -2,14 +2,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: 240 15% 5%;
-  --color-foreground: 0 0% 98%;
-  --color-card: 240 12% 9%;
-  --color-popover: 240 12% 9%;
-  --color-primary: 271 91% 65%;
-  --color-accent: 195 100% 50%;
-  --color-muted-foreground: 240 5% 55%;
-  --color-border: 240 10% 18%;
+  --color-background: hsl(240 15% 5%);
+  --color-foreground: hsl(0 0% 98%);
+  --color-card: hsl(240 12% 9%);
+  --color-popover: hsl(240 12% 9%);
+  --color-primary: hsl(271 91% 65%);
+  --color-accent: hsl(195 100% 50%);
+  --color-muted-foreground: hsl(240 5% 68%);
+  --color-border: hsl(240 10% 18%);
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bebas Neue", sans-serif;
@@ -17,11 +17,17 @@
 
 @layer base {
   body {
-    background-color: hsl(var(--color-background));
-    color: hsl(var(--color-foreground));
+    background-color: var(--color-background);
+    color: var(--color-foreground);
     font-family: var(--font-sans);
   }
 }
+
+.reflection-input { width: 100%; padding: .85rem; border-radius: .8rem; border: 1px solid #ffffff25; background: #171725; color: white; font-size: 1rem; }
+.reflection-button { padding: .9rem 1.5rem; border-radius: 1rem; background: #7c3aed; color: white; font-size: 1.1rem; font-weight: 600; }
+.reflection-button:disabled { opacity: .45; cursor: not-allowed; }
+button:not(:disabled), a, select { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #22d3ee; outline-offset: 3px; }
 
 @layer utilities {
   .glass {

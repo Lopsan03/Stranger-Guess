@@ -1,0 +1,29 @@
+import { db } from '../../src/lib/firebase';
+import { getPlayerData } from '../../src/lib/gameUtils';
+import { submitReflectionAnswer, submitReflectionGuess } from '../../src/lib/reflectionGame';
+import type { GameRoom, Player } from '../../src/types';
+import { collection, query, where, getDocs, writeBatch, doc, updateDoc, getDoc } from 'firebase/firestore';
+export async function expire(code: string) {
+  await updateDoc(doc(db, 'rooms', code), { phase_started_at: new Date(Date.now() - 120000).toISOString() });
+}
+export async function cleanup(code: string) {
+  const batch = writeBatch(db);
+  for (const name of ['answers', 'guesses', 'players']) {
+    const snap = await getDocs(query(collection(db, name), where('room_code', '==', code)));
+    snap.forEach(d => batch.delete(d.ref));
+  }
+  batch.delete(doc(db, 'rooms', code)); await batch.commit();
+}
+export async function state(code: string) {
+  return { id: code, ...(await getDoc(doc(db, 'rooms', code))).data() };
+}
+export async function retryAnswer(code: string) {
+  const player = { id: getPlayerData()!.playerId, ...(await getDoc(doc(db, 'players', getPlayerData()!.playerId))).data() } as Player;
+  const room = await state(code) as GameRoom;
+  await Promise.all([submitReflectionAnswer(room, player, 'Duplicate retry'), submitReflectionAnswer(room, player, 'Duplicate retry')]);
+}
+export async function retryGuess(code: string, target: string) {
+  const player = { id: getPlayerData()!.playerId, ...(await getDoc(doc(db, 'players', getPlayerData()!.playerId))).data() } as Player;
+  const room = await state(code) as GameRoom;
+  await Promise.all([submitReflectionGuess(room, player, target), submitReflectionGuess(room, player, target)]);
+}

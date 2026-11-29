@@ -5,6 +5,7 @@ import { db } from '../lib/firebase';
 import { GameRoom, Player, GameStatus, Answer, PlayerStatus } from '../types';
 import { getPlayerData, clearPlayerData } from '../lib/gameUtils';
 import ControllerLobby from '../components/controller/ControllerLobby';
+import ReflectionGame from '../components/ReflectionGame';
 import ControllerAnswer from '../components/controller/ControllerAnswer';
 import ControllerGuess from '../components/controller/ControllerGuess';
 import ControllerWait from '../components/controller/ControllerWait';
@@ -18,9 +19,11 @@ export default function Controller() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [myAnswer, setMyAnswer] = useState<Answer | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const pData = getPlayerData();
+    const failed = () => { setError('Could not sync your game. Check your connection and reload.'); setLoading(false); };
     if (!roomCode || !pData || pData.roomCode !== roomCode.toUpperCase()) {
       setLoading(false);
       navigate('/');
@@ -29,19 +32,22 @@ export default function Controller() {
 
     // Subscribe to Room
     const roomQuery = query(collection(db, 'rooms'), where('room_code', '==', roomCode.toUpperCase()));
-    const unsubscribeRoom = onSnapshot(roomQuery, (snap) => {
+    const unsubscribeRoom = onSnapshot(roomQuery, { includeMetadataChanges: true }, (snap) => {
       if (snap.empty) {
+        if (snap.metadata.fromCache) return;
         navigate('/');
         return;
       }
       setRoom({ id: snap.docs[0].id, ...snap.docs[0].data() } as GameRoom);
       setLoading(false);
-    });
+    }, failed);
 
     // Subscribe to "Me"
     const playerDoc = doc(db, 'players', pData.playerId);
-    const unsubscribeMe = onSnapshot(playerDoc, (snap) => {
+    const unsubscribeMe = onSnapshot(playerDoc, { includeMetadataChanges: true }, (snap) => {
+      const fromCache = snap.metadata.fromCache;
       if (!snap.exists()) {
+        if (fromCache) return;
         clearPlayerData();
         navigate('/');
         return;
@@ -53,7 +59,7 @@ export default function Controller() {
         return;
       }
       setPlayer(p);
-    });
+    }, failed);
 
     // Subscribe to All Players (for list in lobby)
     const playersQuery = query(collection(db, 'players'), where('room_code', '==', roomCode.toUpperCase()));
@@ -61,7 +67,7 @@ export default function Controller() {
       setPlayers(snap.docs
         .map(doc => ({ id: doc.id, ...doc.data() } as Player))
         .filter(p => p.status === 'active' && !p.is_host));
-    });
+    }, failed);
 
     return () => {
       unsubscribeRoom();
@@ -71,7 +77,7 @@ export default function Controller() {
   }, [roomCode, navigate]);
 
   useEffect(() => {
-    if (!player || !room) return;
+    if (!player || !room || room.settings.mode === 'reflection') return;
     
     // Subscribe to my current round answer
     const answersQuery = query(
@@ -91,6 +97,7 @@ export default function Controller() {
     return () => unsubscribeAnswer();
   }, [player, room?.current_round]);
 
+  if (error) return <div role="alert" className="p-8 text-center space-y-4"><p>{error}</p><button className="reflection-button" onClick={() => location.reload()}>Reload</button></div>;
   if (loading || !room || !player) return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-[#050508]">
       <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-primary" />
@@ -98,6 +105,7 @@ export default function Controller() {
   );
 
   const renderPhase = () => {
+    if (room.settings.mode === 'reflection') return <ReflectionGame room={room} players={players} player={player} />;
     switch (room.status) {
       case GameStatus.LOBBY:
         return <ControllerLobby room={room} player={player} players={players} />;
@@ -145,7 +153,7 @@ export default function Controller() {
 
       <AnimatePresence mode="wait">
         <motion.div
-           key={room.status + (myAnswer ? 'answered' : 'unanswered')}
+           key={room.settings.mode === 'reflection' ? 'reflection' : room.status + (myAnswer ? 'answered' : 'unanswered')}
            initial={{ opacity: 0, y: 10 }}
            animate={{ opacity: 1, y: 0 }}
            exit={{ opacity: 0, y: -10 }}

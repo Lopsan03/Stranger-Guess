@@ -4,6 +4,7 @@ import { collection, query, where, onSnapshot, doc, updateDoc, deleteDoc, getDoc
 import { db } from '../lib/firebase';
 import { GameRoom, Player, GameStatus, Answer, Guess } from '../types';
 import ScreenLobby from '../components/screen/ScreenLobby';
+import ReflectionGame from '../components/ReflectionGame';
 import ScreenQuestion from '../components/screen/ScreenQuestion';
 import ScreenAnswering from '../components/screen/ScreenAnswering';
 import ScreenReveal from '../components/screen/ScreenReveal';
@@ -20,14 +21,17 @@ export default function SharedScreen() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!roomCode) return;
+    const failed = () => { setError('Could not sync the room. Check your connection and reload.'); setLoading(false); };
 
     // Subscribe to Room
     const roomQuery = query(collection(db, 'rooms'), where('room_code', '==', roomCode.toUpperCase()));
-    const unsubscribeRoom = onSnapshot(roomQuery, (snap) => {
+    const unsubscribeRoom = onSnapshot(roomQuery, { includeMetadataChanges: true }, (snap) => {
       if (snap.empty) {
+        if (snap.metadata.fromCache) return;
         setLoading(false);
         navigate('/');
         return;
@@ -35,28 +39,28 @@ export default function SharedScreen() {
       const roomData = { id: snap.docs[0].id, ...snap.docs[0].data() } as GameRoom;
       setRoom(roomData);
       setLoading(false);
-    });
+    }, failed);
 
     // Subscribe to Players
     const playersQuery = query(collection(db, 'players'), where('room_code', '==', roomCode.toUpperCase()));
     const unsubscribePlayers = onSnapshot(playersQuery, (snap) => {
       const playersData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player));
       setPlayers(playersData.filter(p => p.status === 'active' && !p.is_host));
-    });
+    }, failed);
 
     // Subscribe to Answers (only active round)
     const answersQuery = query(collection(db, 'answers'), where('room_code', '==', roomCode.toUpperCase()));
     const unsubscribeAnswers = onSnapshot(answersQuery, (snap) => {
       const answersData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Answer));
       setAnswers(answersData);
-    });
+    }, failed);
 
     // Subscribe to Guesses
     const guessesQuery = query(collection(db, 'guesses'), where('room_code', '==', roomCode.toUpperCase()));
     const unsubscribeGuesses = onSnapshot(guessesQuery, (snap) => {
       const guessesData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Guess));
       setGuesses(guessesData);
-    });
+    }, failed);
 
     return () => {
       unsubscribeRoom();
@@ -66,6 +70,7 @@ export default function SharedScreen() {
     };
   }, [roomCode, navigate]);
 
+  if (error) return <div role="alert" className="p-10 text-center">{error}<button className="reflection-button ml-4" onClick={() => location.reload()}>Reload</button></div>;
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary" />
@@ -75,6 +80,7 @@ export default function SharedScreen() {
   if (!room) return null;
 
   const renderPhase = () => {
+    if (room.settings.mode === 'reflection') return <ReflectionGame room={room} players={players} />;
     switch (room.status) {
       case GameStatus.LOBBY:
         return <ScreenLobby room={room} players={players} />;
@@ -99,7 +105,7 @@ export default function SharedScreen() {
     <div className="min-h-screen w-full flex flex-col items-center justify-center p-8 overflow-hidden">
       <AnimatePresence mode="wait">
         <motion.div
-          key={room.status}
+          key={room.settings.mode === 'reflection' ? 'reflection' : room.status}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 1.05 }}
