@@ -15,14 +15,14 @@ Estas preguntas aparecen al crear cada sala. Puedes editarlas para una ocasión 
 2. Elige **Una pregunta + reflexión**, revisa las dos preguntas y pulsa **Crear sala familiar**.
 3. Cada jugador escanea el QR con su celular, elige **Buscar sala**, escribe su nombre y entra al juego.
 4. Cuando estén todos, el anfitrión pulsa **Comenzar pregunta**. Se necesitan al menos dos jugadores.
-5. Todos escriben una respuesta. Después se muestra cada respuesta sin nombre y los demás votan por quien creen que la escribió.
-6. Se revela el autor y la gráfica de votos durante 30 o 60 segundos, según la configuración.
+5. Todos escriben una respuesta. El juego avanza cuando todos respondan o se agote el tiempo. Después se adivinan **todas** las respuestas, una por una; cada votación termina cuando todos los demás voten o venza el contador.
+6. Solo después de adivinar todas se revela el autor y la gráfica de la primera respuesta durante 30 o 60 segundos, según la configuración.
 7. Aparece la pregunta para conversar. La persona comparte su experiencia en voz alta; no escribe otra respuesta en el celular.
-8. Cuando termine de hablar, el anfitrión pulsa **Siguiente persona**. Al terminar la última participación, pulsa **Terminar conversación**.
+8. Cuando termine de hablar, el anfitrión pulsa **Siguiente persona** para ver el resultado y la reflexión de esa persona. Al terminar la última participación, pulsa **Terminar conversación**. El repaso final muestra una sola respuesta por página.
 
 Consulta [TESTING.md](TESTING.md) para probar todo el recorrido.
 
-Para reuniones de hasta **24 jugadores**, usa **Una pregunta + reflexión**. Espera a que entren todos antes de comenzar. La televisión organiza los nombres y las gráficas en columnas; al final puedes alternar entre **Ver votos** y **Ver respuestas**, con páginas para leer todas las participaciones. Usa pantalla completa y zoom al 100 %. En el celular, desplázate para encontrar todos los nombres.
+Para reuniones de hasta **24 jugadores**, usa **Una pregunta + reflexión**. Espera a que entren todos antes de comenzar. La televisión aprovecha el ancho disponible, también en 4K. Usa pantalla completa y zoom al 100 %. En el celular, desplázate para encontrar todos los nombres. Firebase debe tener cuota disponible para recibir respuestas y votos.
 
 ## Ejecutar en tu computadora
 
@@ -46,10 +46,11 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-Las pruebas de navegador usan Chrome y crean salas reales de prueba en Firebase que eliminan al terminar:
+Las pruebas de navegador usan Chrome. Inicia los emuladores y el servidor de pruebas según [TESTING.md](TESTING.md), para no consumir la cuota de producción:
 
 ```powershell
 $env:LIVE_GAME_TEST='1'
+$env:TEST_BASE_URL='http://127.0.0.1:3001'
 npm.cmd run test:browser
 ```
 

@@ -18,6 +18,9 @@ export const AVATAR_COLORS = {
 export const AVATAR_ICONS = ['😎', '🔥', '👻', '🤠', '🦊', '🐉', '🦋', '⚡', '🌙', '💎', '🎭', '🦁'];
 
 export function gameErrorMessage(error: unknown): string {
+  if (error && typeof error === 'object' && 'code' in error && error.code === 'resource-exhausted') {
+    return 'El servicio alcanzó su límite de uso. Tu envío no se confirmó. Avisa al anfitrión para revisar Firebase.';
+  }
   if (error && typeof error === 'object' && 'code' in error) {
     return 'No pudimos completar la operación. Revisa tu conexión e inténtalo de nuevo.';
   }

@@ -49,6 +49,14 @@ test('TV + phones: image, QR join, answers, votes, manual reflection, refresh, r
     await page.screenshot({ path: 'test-results/tv-lobby.png', fullPage: true });
     await page.getByRole('button', { name: "Comenzar pregunta" }).click();
     await expect(page.getByText("Responde en tu celular")).toBeVisible();
+    // Failed sends must preserve the draft and never claim that it was saved.
+    await phones[0].context().setOffline(true);
+    await phones[0].getByLabel('Tu respuesta anónima').fill('Mi respuesta sin conexión');
+    await phones[0].getByRole('button', { name: 'Enviar respuesta' }).click();
+    await expect(phones[0].getByRole('alert')).toBeVisible({ timeout: 15000 });
+    await expect(phones[0].getByLabel('Tu respuesta anónima')).toHaveValue('Mi respuesta sin conexión');
+    await expect(phones[0].getByText('¡Respuesta enviada! Mira la televisión.')).toHaveCount(0);
+    await phones[0].context().setOffline(false);
     for (const [i, phone] of phones.slice(0, 2).entries()) {
       await phone.getByLabel("Tu respuesta anónima").fill(['Aprender a tocar piano', 'Correr un maratón'][i]);
       await phone.getByRole('button', { name: "Enviar respuesta" }).click();
@@ -71,13 +79,21 @@ test('TV + phones: image, QR join, answers, votes, manual reflection, refresh, r
       await expect(phones[authorIndex].getByText('Esta es tu respuesta.', { exact: false })).toBeVisible();
       for (const [i, phone] of phones.entries()) if (i !== authorIndex) {
         await phone.getByRole('button', { name: new RegExp(['Ana', 'Ben'][authorIndex]) }).click();
-        await expect(phone.getByText("¡Voto registrado! Mira la televisión.")).toBeVisible();
       }
       await phones[2].screenshot({ path: `test-results/phone-vote-${round}.png`, fullPage: true });
-      await phones[2].evaluate(async code => { const h = await import(String('/tests/browser/firebaseHarness.ts')); const s = await h.state(code); await h.retryGuess(code, s.participant_ids[0]); }, code);
-      await expire(page, code);
+      if (round === 0) await expect(page.getByText('Respuesta 2 de 2', { exact: true })).toBeVisible();
+      await expect(page.getByTestId('vote-row')).toHaveCount(round === 0 ? 0 : 3);
+    }
+    for (let round = 0; round < 2; round++) {
       await expect(page.getByText("¿Por quién votaron?")).toBeVisible();
       await expect(page.getByText('2 votos en total.', { exact: false })).toBeVisible();
+      if (round === 0) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+        await page.screenshot({ path: 'test-results/tv-small-group-4k.png', fullPage: true });
+        expect((await page.locator('.reflection-tv').boundingBox())!.width).toBeGreaterThan(3456);
+        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2160);
+        await page.setViewportSize({ width: 1920, height: 1080 });
+      }
       await page.screenshot({ path: `test-results/tv-graph-${round}.png`, fullPage: true });
       await expire(page, code);
       await expect(page.getByText('Comparte en voz alta.', { exact: false })).toBeVisible();
@@ -90,11 +106,12 @@ test('TV + phones: image, QR join, answers, votes, manual reflection, refresh, r
       await expect(page.getByText('Comparte en voz alta.', { exact: false })).toBeVisible();
       await page.screenshot({ path: `test-results/tv-reflection-${round}.png`, fullPage: true });
       await page.getByRole('button', { name: round === 0 ? "Siguiente persona" : "Terminar conversación" }).click();
-      if (round === 0) await expect(page.getByRole('heading', { name: "¿Quién escribió esto?" })).toBeVisible();
+      if (round === 0) await expect(page.getByText('¿Por quién votaron?')).toBeVisible();
     }
     await expect(page.getByText("Cada respuesta tiene una historia.")).toBeVisible();
     await expect(page.getByText('2 de 3 personas respondieron.', { exact: false })).toBeVisible();
-    await expect(page.getByText('4 votos en total.', { exact: false })).toBeVisible();
+    await expect(page.locator('article')).toHaveCount(1);
+    expect(await page.evaluate(async c => { const h = await import(String('/tests/browser/firebaseHarness.ts')); return h.voteCount(c); }, code)).toBe(4);
     for (const phone of phones) expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     expect(errors).toEqual([]);
     await page.screenshot({ path: 'test-results/tv-final.png', fullPage: true });
@@ -134,7 +151,7 @@ test('real 60-second deadline, late join rejection, spectator safety, and no ans
     await expect(page.getByText("Responde en tu celular")).toBeVisible();
     await expect(page.getByText("Esta vez no hubo respuestas.")).toBeVisible({ timeout: 70000 });
     expect(Date.now() - started).toBeGreaterThan(57000);
-    await expect(page.getByText("No se registraron votos.", { exact: false })).toBeVisible();
+    await expect(page.locator('article')).toHaveCount(0);
     await expire(page, code);
     await expect(page.getByRole('timer')).toHaveCount(0);
     await expect(page.getByText("Esta vez no hubo respuestas.")).toBeVisible();

@@ -48,7 +48,13 @@ export default function SharedScreen() {
       setPlayers(playersData.filter(p => p.status === 'active' && !p.is_host));
     }, failed);
 
-    // Subscribe to Answers (only active round)
+    return () => { unsubscribeRoom(); unsubscribePlayers(); };
+  }, [roomCode, navigate]);
+
+  useEffect(() => {
+    if (!roomCode || !room || room.settings.mode === 'reflection') return;
+    const failed = () => setError('No pudimos sincronizar los resultados. Recarga la página.');
+    // Classic mode subscriptions; ReflectionGame subscribes only to the active answer.
     const answersQuery = query(collection(db, 'answers'), where('room_code', '==', roomCode.toUpperCase()));
     const unsubscribeAnswers = onSnapshot(answersQuery, (snap) => {
       const answersData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Answer));
@@ -63,12 +69,10 @@ export default function SharedScreen() {
     }, failed);
 
     return () => {
-      unsubscribeRoom();
-      unsubscribePlayers();
       unsubscribeAnswers();
       unsubscribeGuesses();
     };
-  }, [roomCode, navigate]);
+  }, [roomCode, room?.settings.mode]);
 
   if (error) return <div role="alert" className="p-10 text-center">{error}<button className="reflection-button ml-4" onClick={() => location.reload()}>Recargar</button></div>;
   if (loading) return (
@@ -110,7 +114,7 @@ export default function SharedScreen() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 1.05 }}
           transition={{ duration: 0.5 }}
-          className="w-full max-w-7xl h-full flex items-center justify-center"
+          className={`w-full ${room.settings.mode === 'reflection' ? '' : 'max-w-7xl'} h-full flex items-center justify-center`}
         >
           {renderPhase()}
         </motion.div>

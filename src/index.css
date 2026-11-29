@@ -89,8 +89,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .vote-row { min-width: 0; display: grid; gap: .3rem; align-content: start; }
 .reflection-phase-content { min-width: 0; }
 .reflection-game .reflection-button { white-space: normal; overflow-wrap: anywhere; min-height: 44px; }
+.reflection-tv, .reflection-tv.large-group { max-width: none; }
 @media (min-width: 1024px) {
-  .reflection-tv.large-group { max-width: 1440px; display: flex; flex-direction: column; gap: .75rem; }
+  .reflection-tv.large-group { display: flex; flex-direction: column; gap: .75rem; }
   .reflection-tv.large-group > * { margin-block: 0; }
   .reflection-tv.large-group .player-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .reflection-tv.large-group .reflection-lobby { padding: 1.5rem; gap: 1.5rem; }
@@ -119,4 +120,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .reflection-tv.large-group .reflection-final .reflection-prompt:has(img) { display: flex; align-items: center; gap: 1rem; }
   .reflection-tv.large-group .reflection-final .reflection-prompt img { max-height: 12vh; }
   .reflection-tv.large-group .reflection-phase-content h3 { font-size: clamp(1.5rem, 2.5vw, 2.5rem); }
+}
+
+@media (min-width: 1600px) {
+  .reflection-tv { font-size: 1.25vw; }
+  .reflection-tv header, .reflection-tv .text-sm, .reflection-tv .text-base { font-size: 1.1vw; line-height: 1.4; }
+  .reflection-tv .reflection-button { font-size: 1.25vw; padding: .8vw 1.5vw; }
+  .reflection-tv h1, .reflection-tv.large-group .reflection-lobby h1 { font-size: 3vw; line-height: 1.1; }
+  .reflection-tv .reflection-prompt h2, .reflection-tv.large-group .reflection-prompt h2 { font-size: 2.8vw; line-height: 1.15; }
+  .reflection-tv .reflection-context blockquote, .reflection-tv.large-group .reflection-context blockquote { font-size: 2.4vw; line-height: 1.2; }
+  .reflection-tv h3, .reflection-tv.large-group .reflection-phase-content h3 { font-size: 2.5vw; line-height: 1.15; }
+  .reflection-tv [role="timer"] { font-size: 3vw; }
+  .reflection-tv .reflection-round-card { min-height: 65vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: 2vw; padding: 2vw; }
+  .reflection-tv .reflection-round-card > * { margin-block: 0; }
+  .reflection-tv.large-group .player-grid > * { font-size: 1.2vw; padding: .5vw; }
+  .reflection-tv .vote-grid { gap: .6vw 1.2vw; }
+  .reflection-tv .vote-row { gap: .3vw; }
+  .reflection-tv .vote-row .h-2 { height: .5vw; }
 }

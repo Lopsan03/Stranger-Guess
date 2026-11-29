@@ -20,6 +20,9 @@ export async function cleanup(code: string) {
 export async function state(code: string) {
   return { id: code, ...(await getDoc(doc(db, 'rooms', code))).data() };
 }
+export async function voteCount(code: string) {
+  return (await getDocs(query(collection(db, 'guesses'), where('room_code', '==', code)))).size;
+}
 export async function retryAnswer(code: string) {
   const player = { id: getPlayerData()!.playerId, ...(await getDoc(doc(db, 'players', getPlayerData()!.playerId))).data() } as Player;
   const room = await state(code) as GameRoom;

@@ -22,8 +22,9 @@ export default function ReflectionGame({ room, players: livePlayers, player }: {
   const [answers, setAnswers] = useState<Answer[]>([]), [guesses, setGuesses] = useState<Guess[]>([]);
   const [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [now, setNow] = useState(Date.now());
-  const [resultView, setResultView] = useState<'votes' | 'answers'>('votes');
   const [answerPage, setAnswerPage] = useState(0);
+  const [answerSending, setAnswerSending] = useState(false);
+  const [answerSaved, setAnswerSaved] = useState(false);
   const advancing = useRef(false);
   const screen = !player, host = room.host_id === getSessionId();
   const players = room.participant_ids ? room.participant_ids.map(id => livePlayers.find(p => p.id === id)).filter((p): p is Player => !!p) : livePlayers;
@@ -37,9 +38,10 @@ export default function ReflectionGame({ room, players: livePlayers, player }: {
   const timed = phase && ['answer', 'guess', 'reveal', 'results'].includes(phase);
   const largeGroup = players.length > 12;
   const activeAnswerId = room.answer_ids?.[room.current_answer_index];
-  const showAllGuesses = phase === 'finished' || phase === 'results';
-  const answerPageSize = screen && largeGroup ? 2 : 6;
+  const answerPageSize = 1;
   const answerPages = Math.max(1, Math.ceil(answers.length / answerPageSize));
+  const allAnswered = phase === 'answer' && players.length > 0 && players.every(p => answers.some(a => a.player_id === p.id));
+  const allVoted = phase === 'guess' && !!current && players.filter(p => p.id !== current.player_id).every(p => currentGuesses.some(g => g.guesser_player_id === p.id));
 
   useEffect(() => {
     const fail = () => setError('No pudimos conectar. Recarga la página para volver a intentarlo.');
@@ -48,13 +50,14 @@ export default function ReflectionGame({ room, players: livePlayers, player }: {
   }, [room.room_code]);
   useEffect(() => {
     setGuesses([]);
-    if (!showAllGuesses && !activeAnswerId) return;
-    const constraints = [where('room_code', '==', room.room_code)];
-    if (!showAllGuesses) constraints.push(where('answer_id', '==', activeAnswerId));
+    if (!activeAnswerId || (phase !== 'guess' && phase !== 'reveal')) return;
+    const constraints = [where('room_code', '==', room.room_code), where('answer_id', '==', activeAnswerId)];
+    // Phones only need their own vote until results are revealed on the TV.
+    if (player && phase === 'guess') constraints.push(where('guesser_player_id', '==', player.id!));
     return onSnapshot(query(collection(db, 'guesses'), ...constraints),
       snap => setGuesses(snap.docs.map(d => ({ ...d.data(), id: d.id } as Guess))),
       () => setError('No pudimos cargar los votos. Recarga la página para reconectar.'));
-  }, [room.room_code, activeAnswerId, showAllGuesses]);
+  }, [room.room_code, activeAnswerId, phase, player?.id]);
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(timer); }, []);
   async function advance(manual = false) {
     if (advancing.current) return;
@@ -64,13 +67,22 @@ export default function ReflectionGame({ room, players: livePlayers, player }: {
     finally { advancing.current = false; setBusy(false); }
   }
   useEffect(() => {
-    if (host && timed && remaining === 0 && !error) void advance();
-  }, [host, remaining, phase, room.current_answer_index, error, Math.floor(now / 1000)]);
+    if (host && timed && (remaining === 0 || allAnswered || allVoted) && !error) void advance();
+  }, [host, remaining, phase, room.current_answer_index, error, allAnswered, allVoted, Math.floor(now / 1000)]);
   useEffect(() => { setError(''); }, [phase, room.current_answer_index]);
 
   async function submit(action: () => Promise<void>) {
     setBusy(true); setError('');
     try { await action(); } catch (e) { setError(gameErrorMessage(e)); } finally { setBusy(false); }
+  }
+  async function sendAnswer() {
+    if (answerSending || answerSaved) return;
+    setAnswerSending(true); setError('');
+    try {
+      await submitReflectionAnswer(room, player!, text);
+      setAnswerSaved(true);
+    } catch (e) { setError(gameErrorMessage(e)); }
+    finally { setAnswerSending(false); }
   }
   const prompt = <div className="reflection-prompt space-y-4">
     {room.current_question?.image && <img src={room.current_question.image} alt="Imagen de la pregunta" className="mx-auto max-h-[35vh] rounded-2xl object-contain" />}
@@ -93,7 +105,7 @@ export default function ReflectionGame({ room, players: livePlayers, player }: {
     </div> : <>
       {timed && <div className="flex justify-center items-center gap-3"><span className="font-display text-5xl tabular-nums" role="timer">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</span><span className="text-white/60">{phase === 'answer' ? "para responder" : phase === 'guess' ? "para adivinar" : "para ver resultados"}</span></div>}
       {phase === 'answer' && <div className="glass rounded-3xl p-6 sm:p-10 space-y-6">{prompt}
-        {screen ? <><p className="text-2xl text-cyan-300">Responde en tu celular</p><p>{answers.length} de {players.length} respuestas recibidas</p><p className="text-white/60">Todos tienen el tiempo completo para responder.</p></> : ownAnswer ? <p className="text-cyan-300 text-xl">¡Respuesta enviada! Mira la televisión.</p> : <form className="space-y-4" onSubmit={e => { e.preventDefault(); void submit(() => submitReflectionAnswer(room, player!, text)); }}><label className="block text-left">Tu respuesta anónima<textarea aria-label="Tu respuesta anónima" className="reflection-input mt-2 h-36" maxLength={300} value={text} onChange={e => setText(e.target.value)} /></label><button className="reflection-button w-full" disabled={busy || !text.trim() || remaining === 0}>Enviar respuesta</button></form>}
+        {screen ? <><p className="text-2xl text-cyan-300">Responde en tu celular</p><p>{answers.length} de {players.length} respuestas recibidas</p><p className="text-white/60">Avanzamos cuando todos respondan o termine el tiempo.</p></> : (ownAnswer || answerSaved) ? <p className="text-cyan-300 text-xl">¡Respuesta enviada! Mira la televisión.</p> : answerSending ? <p role="status" className="text-cyan-300 text-xl">Enviando tu respuesta… Espera la confirmación.</p> : <form className="space-y-4" onSubmit={e => { e.preventDefault(); void sendAnswer(); }}><label className="block text-left">Tu respuesta anónima<textarea aria-label="Tu respuesta anónima" className="reflection-input mt-2 h-36" maxLength={300} value={text} onChange={e => setText(e.target.value)} /></label><button className="reflection-button w-full" disabled={busy || !text.trim() || remaining === 0}>Enviar respuesta</button></form>}
       </div>}
       {(phase === 'guess' || phase === 'reveal' || phase === 'discussion') && <>
         <p className="text-white/60">Respuesta {room.current_answer_index + 1} de {room.answer_ids?.length}</p>
@@ -105,11 +117,7 @@ export default function ReflectionGame({ room, players: livePlayers, player }: {
       {(phase === 'results' || phase === 'finished') && <div className="reflection-final glass rounded-3xl p-6 sm:p-10 space-y-6">
         <h1 className="font-display text-4xl">{answers.length ? "Cada respuesta tiene una historia." : "Esta vez no hubo respuestas."}</h1>
         {prompt}
-        <div className="flex justify-center gap-3" aria-label="Vista de resultados">
-          <button className="reflection-button" aria-pressed={resultView === 'votes'} onClick={() => setResultView('votes')}>Ver votos</button>
-          <button className="reflection-button" aria-pressed={resultView === 'answers'} onClick={() => setResultView('answers')}>Ver respuestas</button>
-        </div>
-        {resultView === 'votes' ? <VoteGraph players={players} guesses={guesses} /> : <>
+        <>
           <div className="grid gap-3 text-left">{answers.slice(answerPage * answerPageSize, (answerPage + 1) * answerPageSize).map(a =>
             <article className="bg-white/5 rounded-xl p-4 player-name" key={a.id}><strong>{players.find(p => p.id === a.player_id)?.nickname}</strong><p>{a.answer_text}</p></article>)}</div>
           <nav className="flex flex-wrap items-center justify-center gap-4" aria-label="Páginas de respuestas">
@@ -117,7 +125,7 @@ export default function ReflectionGame({ room, players: livePlayers, player }: {
             <span>Página {answerPage + 1} de {answerPages}</span>
             <button className="reflection-button" disabled={answerPage + 1 >= answerPages} onClick={() => setAnswerPage(p => p + 1)}>Siguiente</button>
           </nav>
-        </>}
+        </>
         <p className="text-white/60">{answers.length} de {players.length} personas respondieron. Se omitieron las respuestas en blanco.</p>
         <a href="/" className="reflection-button inline-block">Volver al inicio</a>
       </div>}

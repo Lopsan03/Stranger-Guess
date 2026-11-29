@@ -19,24 +19,39 @@ export async function advanceReflection(expected: GameRoom, players: Player[], m
         participant_ids: players.map(p => p.id!).sort(), phase_started_at: now, total_players: players.length });
       return;
     }
-    if (!manual && secondsLeft(room.phase_started_at, phaseDuration(room)) > 0) return;
+    const waiting = !manual && secondsLeft(room.phase_started_at, phaseDuration(room)) > 0;
+    if (waiting && room.reflection_phase !== 'answer' && room.reflection_phase !== 'guess') return;
     const patch: Record<string, unknown> = { phase_started_at: now };
     switch (room.reflection_phase) {
       case 'answer': {
         // Read every possible deterministic answer inside the transaction, including late commits.
         const snaps = await Promise.all((room.participant_ids || []).map(id => tx.get(doc(db, 'answers', answerId(room, id)))));
         const ids = snaps.filter(s => s.exists()).map(s => s.id);
+        if (waiting && ids.length < (room.participant_ids || []).length) return;
         Object.assign(patch, { answer_ids: ids, answers_submitted: ids.length, current_answer_index: 0,
           reflection_phase: ids.length ? 'guess' : 'results', status: ids.length ? GameStatus.GUESSING : GameStatus.ROUND_RESULTS });
         break;
       }
-      case 'guess': Object.assign(patch, { reflection_phase: 'reveal', status: GameStatus.REVEALING }); break;
+      case 'guess': {
+        const currentId = room.answer_ids![room.current_answer_index];
+        if (waiting) {
+          const answer = (await tx.get(doc(db, 'answers', currentId))).data() as Answer;
+          const voters = (room.participant_ids || []).filter(id => id !== answer.player_id);
+          const votes = await Promise.all(voters.map(id => tx.get(doc(db, 'guesses', `${currentId}_${id}`))));
+          if (votes.some(v => !v.exists())) return;
+        }
+        const next = room.current_answer_index + 1;
+        Object.assign(patch, next < room.answer_ids!.length
+          ? { current_answer_index: next, reflection_phase: 'guess', status: GameStatus.GUESSING }
+          : { current_answer_index: 0, reflection_phase: 'reveal', status: GameStatus.REVEALING });
+        break;
+      }
       case 'reveal': Object.assign(patch, { reflection_phase: 'discussion', status: GameStatus.ROUND_RESULTS }); break;
       case 'discussion': {
         if (!manual) return;
         const next = room.current_answer_index + 1;
         Object.assign(patch, next < (room.answer_ids || []).length
-          ? { current_answer_index: next, reflection_phase: 'guess', status: GameStatus.GUESSING }
+          ? { current_answer_index: next, reflection_phase: 'reveal', status: GameStatus.REVEALING }
           : { reflection_phase: 'finished', status: GameStatus.GAME_OVER });
         break;
       }
