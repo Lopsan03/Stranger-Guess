@@ -4,7 +4,7 @@ import { submitReflectionAnswer, submitReflectionGuess } from '../../src/lib/ref
 import type { GameRoom, Player } from '../../src/types';
 import { collection, query, where, getDocs, writeBatch, doc, updateDoc, getDoc } from 'firebase/firestore';
 export async function expire(code: string) {
-  await updateDoc(doc(db, 'rooms', code), { phase_started_at: new Date(Date.now() - 120000).toISOString() });
+  await updateDoc(doc(db, 'rooms', code), { phase_started_at: new Date(Date.now() - 600000).toISOString() });
 }
 export async function cleanup(code: string) {
   const batch = writeBatch(db);

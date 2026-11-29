@@ -18,7 +18,7 @@ export default function CreateGameModal({ onClose }: CreateGameModalProps) {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [nickname] = useState('Host');
+  const [nickname] = useState("Anfitrión");
   const [rounds, setRounds] = useState(5);
   const [category, setCategory] = useState('mixed');
   const [answerTimer, setAnswerTimer] = useState(45);
@@ -118,7 +118,7 @@ export default function CreateGameModal({ onClose }: CreateGameModalProps) {
         <div className="p-8 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-4xl gradient-text tracking-tight uppercase">
-              {step === 1 ? 'CREATE GAME' : 'YOUR AVATAR'}
+              {step === 1 ? "CREAR JUEGO" : "TU AVATAR"}
             </h2>
             <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-full transition-colors">
               <X className="w-6 h-6 text-muted-foreground" />
@@ -135,7 +135,7 @@ export default function CreateGameModal({ onClose }: CreateGameModalProps) {
                 className="space-y-6"
               >
                 <div className="space-y-4">
-                  <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Number of Rounds</label>
+                  <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Número de rondas</label>
                   <div className="grid grid-cols-4 gap-2">
                     {[3, 5, 7, 10].map((r) => (
                       <button
@@ -153,13 +153,13 @@ export default function CreateGameModal({ onClose }: CreateGameModalProps) {
                 </div>
 
                 <div className="space-y-4">
-                  <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Question Category</label>
+                  <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Categoría de preguntas</label>
                   <div className="grid grid-cols-2 gap-3">
                     {[
-                      { id: 'mixed', label: 'Mixed', icon: '🎲', desc: 'All categories' },
-                      { id: 'perception', label: 'Perception', icon: '👁️', desc: 'How others see you' },
-                      { id: 'connection', label: 'Connection', icon: '🤝', desc: 'Funny & personal' },
-                      { id: 'reflection', label: 'Reflection', icon: '💭', desc: 'Deep & meaningful' }
+                      { id: 'mixed', label: "Variadas", icon: '🎲', desc: "Todas las categorías" },
+                      { id: 'perception', label: "Percepción", icon: '👁️', desc: "Cómo te ven los demás" },
+                      { id: 'connection', label: "Conexión", icon: '🤝', desc: "Divertidas y personales" },
+                      { id: 'reflection', label: "Reflexión", icon: '💭', desc: "Para conocernos mejor" }
                     ].map((cat) => (
                       <button
                         key={cat.id}
@@ -181,7 +181,7 @@ export default function CreateGameModal({ onClose }: CreateGameModalProps) {
 
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-4">
-                    <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Answer Timer</label>
+                    <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Tiempo para responder</label>
                     <div className="flex gap-2">
                       {[30, 45, 60].map((t) => (
                         <button
@@ -198,7 +198,7 @@ export default function CreateGameModal({ onClose }: CreateGameModalProps) {
                     </div>
                   </div>
                   <div className="space-y-4">
-                    <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Guess Timer</label>
+                    <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Tiempo para adivinar</label>
                     <div className="flex gap-2">
                       {[15, 20, 30].map((t) => (
                         <button
@@ -220,7 +220,7 @@ export default function CreateGameModal({ onClose }: CreateGameModalProps) {
                   onClick={() => setStep(2)}
                   className="w-full bg-primary/20 border border-primary/30 hover:bg-primary/30 text-white font-display text-2xl py-4 rounded-2xl transition-all flex items-center justify-center gap-2 group"
                 >
-                  Choose Avatar <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                  Elegir avatar <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
                 </button>
               </motion.div>
             ) : (
@@ -232,7 +232,7 @@ export default function CreateGameModal({ onClose }: CreateGameModalProps) {
                 className="space-y-8"
               >
                 <button onClick={() => setStep(1)} className="text-sm text-muted-foreground hover:text-white transition-colors flex items-center gap-1">
-                  ← Back
+                  ← Regresar
                 </button>
 
                 <AvatarPicker 
@@ -248,7 +248,7 @@ export default function CreateGameModal({ onClose }: CreateGameModalProps) {
                   disabled={loading}
                   className="w-full bg-primary hover:bg-primary/90 text-white font-display text-2xl py-5 rounded-2xl transition-all shadow-xl hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 group neon-glow-purple"
                 >
-                  {loading ? 'Creating...' : '🚀 Create Game!'}
+                  {loading ? "Creando..." : "🚀 ¡Crear juego!"}
                 </button>
               </motion.div>
             )}

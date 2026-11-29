@@ -17,7 +17,7 @@ export default function App() {
   useEffect(() => { authReady.then(() => setReady(true)).catch(() => setError(true)); }, []);
   if (!ready) return <div className="min-h-screen flex flex-col items-center justify-center gap-5 p-6 text-center">
     <h1 className="font-display text-4xl">STRANGER GUESS</h1>
-    {error ? <><p role="alert">Could not connect to the game service. Check your connection and try again.</p><button className="reflection-button" onClick={() => location.reload()}>Reconnect</button></> : <p>Connecting to the game…</p>}
+    {error ? <><p role="alert">No pudimos conectar con el juego. Revisa tu conexión e inténtalo de nuevo.</p><button className="reflection-button" onClick={() => location.reload()}>Volver a conectar</button></> : <p>Conectando con el juego…</p>}
   </div>;
   return (
     <Router>

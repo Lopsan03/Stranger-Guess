@@ -21,7 +21,7 @@ export default function AvatarPicker({ selectedColor, selectedIcon, onColorChang
 
       <div className="w-full space-y-4">
         <div>
-          <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground mb-3 block">Choose Color</label>
+          <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground mb-3 block">Elige un color</label>
           <div className="flex flex-wrap justify-center gap-3">
             {Object.keys(AVATAR_COLORS).map((colorKey) => (
               <button
@@ -38,7 +38,7 @@ export default function AvatarPicker({ selectedColor, selectedIcon, onColorChang
         </div>
 
         <div>
-          <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground mb-3 block">Choose Icon</label>
+          <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground mb-3 block">Elige un ícono</label>
           <div className="grid grid-cols-6 gap-2">
             {AVATAR_ICONS.map((icon) => (
               <button

@@ -4,6 +4,7 @@ import { GameRoom, GameStatus } from '../../types';
 import { updateDoc, doc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { cn } from '../../lib/utils';
+import { categoryLabel } from '../../lib/familyDefaults';
 
 interface ScreenQuestionProps {
   room: GameRoom;
@@ -43,7 +44,7 @@ export default function ScreenQuestion({ room }: ScreenQuestionProps) {
           categoryColors[currentCategory]
         )}>
           <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-lg shadow-primary/50" />
-          Round {room.current_round} · {room.current_question?.category || 'Mixed'}
+          Ronda {room.current_round} · {categoryLabel(room.current_question?.category || 'mixed')}
         </div>
       </motion.div>
 
@@ -73,10 +74,10 @@ export default function ScreenQuestion({ room }: ScreenQuestionProps) {
         className="flex flex-col items-center gap-4"
       >
         <p className="font-display text-4xl text-accent neon-text-cyan animate-pulse">
-          📱 CHECK YOUR PHONE!
+          📱 ¡REVISA TU CELULAR!
         </p>
         <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.2em]">
-          It's your turn to answer anonymously...
+          Te toca responder de forma anónima...
         </p>
       </motion.div>
 

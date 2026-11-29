@@ -1,10 +1,30 @@
-# Stranger Guess
+# Stranger Guess — juego en familia
 
-A shared TV game with phone controllers. **Start Game** opens Classic mode. **One question + reflection** runs a custom question, author guessing, vote graphs, and untimed spoken reflection.
+La aplicación está en español de México. Abre **Una pregunta + reflexión** para jugar con las preguntas de la reunión. **Juego clásico** conserva las rondas de preguntas variadas, también en español.
 
-## Run locally
+## Preguntas predeterminadas
 
-Requires Node.js 22+ and npm. In PowerShell use `npm.cmd` if execution policy blocks `npm.ps1`.
+1. **Para responder:** ¿Qué es algo que te da ilusión aprender, hacer o volver a vivir?
+2. **Para conversar:** ¿Quieres compartir el porqué y cómo planeas hacerlo en 2027, y cómo podemos apoyarte?
+
+Estas preguntas aparecen al crear cada sala. Puedes editarlas para una ocasión particular o usar **Restaurar preguntas de la familia**. El tiempo inicial es de **3 minutos**, como en el dibujo; puedes elegir 1, 3 o 5 minutos. La conversación no tiene cronómetro.
+
+## Cómo jugar
+
+1. Abre https://stranger-guess.vercel.app en la computadora conectada a la televisión.
+2. Elige **Una pregunta + reflexión**, revisa las dos preguntas y pulsa **Crear sala familiar**.
+3. Cada jugador escanea el QR con su celular, elige **Buscar sala**, escribe su nombre y entra al juego.
+4. Cuando estén todos, el anfitrión pulsa **Comenzar pregunta**. Se necesitan al menos dos jugadores.
+5. Todos escriben una respuesta. Después se muestra cada respuesta sin nombre y los demás votan por quien creen que la escribió.
+6. Se revela el autor y la gráfica de votos durante 30 o 60 segundos, según la configuración.
+7. Aparece la pregunta para conversar. La persona comparte su experiencia en voz alta; no escribe otra respuesta en el celular.
+8. Cuando termine de hablar, el anfitrión pulsa **Siguiente persona**. Al terminar la última participación, pulsa **Terminar conversación**.
+
+Consulta [TESTING.md](TESTING.md) para probar todo el recorrido.
+
+## Ejecutar en tu computadora
+
+Requiere Node.js 22 o posterior. En PowerShell:
 
 ```powershell
 cd C:\Users\david\Stranger-Guess
@@ -12,13 +32,11 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open http://localhost:3000. For phones on the same Wi-Fi, open the **Network** URL printed by Vite on the host before creating a room. A QR generated from localhost cannot work on another device. Allow the server through Windows Firewall if needed. Remote players need the deployed HTTPS URL.
+Para conectar celulares en la misma red wifi, abre en la computadora la dirección **Network** que imprime Vite antes de crear la sala. Un QR generado desde localhost no funciona en otro dispositivo. Usa la dirección pública para jugar por internet.
 
-Firebase configuration is in `firebase-applet-config.json`. Anonymous Authentication and Firestore must be enabled. No Gemini key is needed. Keep the host browser open and awake.
+La configuración de Firebase está en `firebase-applet-config.json`. Deben estar habilitadas la autenticación anónima y Firestore. No hace falta una clave de Gemini. Mantén abierta y activa la pantalla del anfitrión.
 
-## Tests and instructions
-
-See [TESTING.md](TESTING.md) for the step-by-step host/phone acceptance test and verification record. See [PLAN.md](PLAN.md) for the implementation plan.
+## Verificación automática
 
 ```powershell
 npm.cmd test
@@ -26,23 +44,19 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-`lint` runs TypeScript checking. Live browser tests require Google Chrome and network access to Firebase. They create real isolated test rooms and delete their records afterward. Opt in explicitly:
+Las pruebas de navegador usan Chrome y crean salas reales de prueba en Firebase que eliminan al terminar:
 
 ```powershell
 $env:LIVE_GAME_TEST='1'
 npm.cmd run test:browser
 ```
 
-Screenshots are in ignored `test-results/`. One test waits the actual 60 seconds; other phases shorten stored deadlines for speed.
+Las capturas se guardan en `test-results/`. Algunas pruebas adelantan el vencimiento de las etapas para ahorrar tiempo; otra espera un minuto real con esa opción seleccionada.
 
-## GitHub and Vercel
+## Publicación y límites actuales
 
-The intended production branch is `main`. Verify this in the existing Vercel project's Git settings. Framework: Vite. Build: `npm run build`. Output: `dist`. `vercel.json` handles direct join/screen/play URLs.
+Vercel producción sigue la rama `main`, compila con `npm run build` y publica `dist`. `vercel.json` permite abrir directamente las rutas de sala y jugador.
 
-After deployment, repeat the manual acceptance test on HTTPS, including opening a QR link on a phone. A local build does not verify Vercel's connection, production-branch setting, or Firebase authorization of the deployed domain.
-
-## Limits
-
-- Automatic transitions require the host browser to remain open. Reopening resumes from the stored phase. Devices should use automatic clock settings.
-- The existing Firestore rules allow any anonymously authenticated client to read/write game data. UI guards prevent normal duplicate/deadline mistakes, not hostile custom clients. Private answers and tamper-resistant public play require backend-enforced rules and server-side transitions.
-- The original Classic engine remains. The new transactional phase engine applies to reflection rooms; this is not a complete audit of every Classic path.
+- Los cambios de etapa requieren que el navegador del anfitrión siga abierto. Al recargar, se recupera la etapa guardada. Los dispositivos deben tener la hora automática.
+- Las reglas actuales de Firestore permiten leer y escribir datos a usuarios con autenticación anónima. Los controles de la interfaz evitan errores normales, pero no impiden que un cliente modificado manipule el juego. Se necesitan reglas de servidor más estrictas para partidas públicas con desconocidos.
+- El modo clásico conserva su motor original; las transacciones del nuevo modo se aplican a las salas de reflexión.

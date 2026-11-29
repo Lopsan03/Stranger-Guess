@@ -54,9 +54,9 @@ export default function ScreenGameOver({ room, players, guesses }: ScreenGameOve
   };
 
   const titles = [
-    { label: '🔍 Best Detective', value: players.map(p => ({ id: p.id, count: guesses.filter(g => g.guesser_player_id === p.id && g.is_correct).length })).sort((a,b) => b.count - a.count)[0] },
-    { label: '🎭 Master of Disguise', value: players.map(p => ({ id: p.id, count: guesses.filter(g => g.guessed_player_id !== p.id && g.answer_id && guesses.find(gu => gu.answer_id === g.answer_id && gu.guessed_player_id === p.id && !gu.is_correct)).length })).filter(x => x.count > 0).sort((a,b) => b.count - a.count)[0] },
-    { label: '⚡ Speed Demon', value: players.map(p => ({ id: p.id, speed: guesses.filter(g => g.guesser_player_id === p.id && g.is_correct).reduce((acc, curr) => acc + curr.time_taken, 0) / (guesses.filter(g => g.guesser_player_id === p.id && g.is_correct).length || 1) })).filter(x => x.speed > 0).sort((a,b) => a.speed - b.speed)[0] }
+    { label: "🔍 Mejor detective", value: players.map(p => ({ id: p.id, count: guesses.filter(g => g.guesser_player_id === p.id && g.is_correct).length })).sort((a,b) => b.count - a.count)[0] },
+    { label: "🎭 Mejor disfraz", value: players.map(p => ({ id: p.id, count: guesses.filter(g => g.guessed_player_id !== p.id && g.answer_id && guesses.find(gu => gu.answer_id === g.answer_id && gu.guessed_player_id === p.id && !gu.is_correct)).length })).filter(x => x.count > 0).sort((a,b) => b.count - a.count)[0] },
+    { label: "⚡ El más veloz", value: players.map(p => ({ id: p.id, speed: guesses.filter(g => g.guesser_player_id === p.id && g.is_correct).reduce((acc, curr) => acc + curr.time_taken, 0) / (guesses.filter(g => g.guesser_player_id === p.id && g.is_correct).length || 1) })).filter(x => x.speed > 0).sort((a,b) => a.speed - b.speed)[0] }
   ].filter(t => t.value !== undefined);
 
   return (
@@ -67,11 +67,11 @@ export default function ScreenGameOver({ room, players, guesses }: ScreenGameOve
         <div className="flex items-center justify-center gap-4 mb-4">
            <Trophy className="w-12 h-12 text-yellow-500 animate-bounce" />
            <h2 className="font-display text-8xl gradient-text neon-text-purple tracking-tight uppercase">
-            GAME OVER
+            FIN DEL JUEGO
           </h2>
            <Trophy className="w-12 h-12 text-yellow-500 animate-bounce" />
         </div>
-        <p className="text-2xl text-muted-foreground uppercase font-display tracking-widest">Congratulations to our winner!</p>
+        <p className="text-2xl text-muted-foreground uppercase font-display tracking-widest">¡Felicidades a quien ganó!</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -87,7 +87,7 @@ export default function ScreenGameOver({ room, players, guesses }: ScreenGameOve
                 <div className="mb-4">
                   <PlayerAvatar player={sortedPlayers[1]} size="md" showName />
                 </div>
-                <div className="font-display text-4xl text-white opacity-50 mb-2">2nd</div>
+                <div className="font-display text-4xl text-white opacity-50 mb-2">2.º</div>
              </motion.div>
            )}
 
@@ -99,13 +99,13 @@ export default function ScreenGameOver({ room, players, guesses }: ScreenGameOve
                className="w-40 bg-primary/20 rounded-t-4xl flex flex-col items-center justify-end p-8 border-x border-t border-primary/40 relative neon-glow-purple"
              >
                 <div className="absolute -top-12">
-                   <div className="bg-yellow-500 text-black font-bold p-2 px-4 rounded-full font-display text-xl animate-float">WINNER!</div>
+                   <div className="bg-yellow-500 text-black font-bold p-2 px-4 rounded-full font-display text-xl animate-float">¡GANADOR!</div>
                 </div>
                 <div className="mb-6 scale-125">
                   <PlayerAvatar player={winner} size="lg" showName />
                 </div>
-                <div className="font-display text-6xl text-white mb-2">1st</div>
-                <div className="font-display text-2xl text-primary">{winner.score} pts</div>
+                <div className="font-display text-6xl text-white mb-2">1.º</div>
+                <div className="font-display text-2xl text-primary">{winner.score} puntos</div>
              </motion.div>
            )}
 
@@ -119,7 +119,7 @@ export default function ScreenGameOver({ room, players, guesses }: ScreenGameOve
                 <div className="mb-4">
                   <PlayerAvatar player={sortedPlayers[2]} size="md" showName />
                 </div>
-                <div className="font-display text-4xl text-white opacity-30 mb-2">3rd</div>
+                <div className="font-display text-4xl text-white opacity-30 mb-2">3.º</div>
              </motion.div>
            )}
         </div>
@@ -127,7 +127,7 @@ export default function ScreenGameOver({ room, players, guesses }: ScreenGameOve
         {/* Full Leaderboard & Titles */}
         <div className="space-y-8">
            <div className="glass p-8 rounded-[3rem] space-y-4">
-              <h3 className="font-display text-2xl text-muted-foreground uppercase opacity-60">Final Standings</h3>
+              <h3 className="font-display text-2xl text-muted-foreground uppercase opacity-60">Resultados finales</h3>
               <div className="space-y-2">
                 {sortedPlayers.map((p, i) => (
                   <div key={p.id} className="flex items-center justify-between p-3 px-6 bg-white/5 rounded-2xl">
@@ -169,7 +169,7 @@ export default function ScreenGameOver({ room, players, guesses }: ScreenGameOve
             onClick={handlePlayAgain}
             className="bg-primary hover:bg-primary/90 text-white font-display text-4xl px-16 py-6 rounded-[2.5rem] transition-all shadow-xl hover:scale-105 active:scale-95 flex items-center justify-center gap-3 group neon-glow-purple"
           >
-            🔄 Play Again
+            🔄 Volver a jugar
           </button>
         )}
 
@@ -177,13 +177,13 @@ export default function ScreenGameOver({ room, players, guesses }: ScreenGameOve
           onClick={() => navigate('/')}
           className="bg-white/5 border border-white/10 hover:bg-white/10 text-white font-display text-4xl px-16 py-6 rounded-[2.5rem] transition-all shadow-xl hover:scale-105 active:scale-95 flex items-center justify-center gap-3 group"
         >
-          🏠 Return Home
+          🏠 Volver al inicio
         </button>
 
         {!isHost && (
           <div className="flex flex-col items-center gap-4">
             <div className="flex items-center gap-3 bg-white/5 px-12 py-6 rounded-[2.5rem] border border-white/10 font-display text-3xl tracking-wide text-muted-foreground">
-              Waiting for host to reset...
+              Esperando a que el anfitrión reinicie...
             </div>
           </div>
         )}

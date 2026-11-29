@@ -35,7 +35,7 @@ export default function PlayerAvatar({ player, size = 'md', showName, dim, class
         <span className="select-none">{player?.avatar_icon || '?'}</span>
         {hostBadge && player?.is_host && (
           <div className="absolute -top-1 -right-1 bg-yellow-500 text-[10px] font-bold px-1 rounded-sm text-black uppercase tracking-tighter">
-            Host
+            Anfitrión
           </div>
         )}
       </div>

@@ -113,8 +113,8 @@ export default function ControllerGuess({ room, player, players }: ControllerGue
            😈
          </motion.div>
          <div className="space-y-4">
-           <h2 className="font-display text-4xl text-white uppercase tracking-tight">That's YOUR answer!</h2>
-           <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.2em] animate-pulse">Shhh... don't say anything! 🤫</p>
+           <h2 className="font-display text-4xl text-white uppercase tracking-tight">¡Esa es TU respuesta!</h2>
+           <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.2em] animate-pulse">¡Shhh... no digas nada! 🤫</p>
          </div>
          <div className="glass p-6 rounded-2xl border-white/10 max-w-xs italic opacity-50">
            "{currentAnswer.answer_text}"
@@ -128,11 +128,11 @@ export default function ControllerGuess({ room, player, players }: ControllerGue
       <div className="w-full space-y-12 flex flex-col items-center justify-center min-h-[60vh] text-center">
          <div className="text-8xl">🕵️‍♂️</div>
          <div className="space-y-4">
-           <h2 className="font-display text-4xl text-accent uppercase tracking-tight neon-text-cyan">Guess Locked In!</h2>
-           <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.2em]">Watch the screen for the reveal</p>
+           <h2 className="font-display text-4xl text-accent uppercase tracking-tight neon-text-cyan">¡Voto registrado!</h2>
+           <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.2em]">Mira la televisión para descubrir quién fue</p>
          </div>
          <div className="flex items-center gap-3 bg-white/5 px-6 py-3 rounded-full border border-white/10 font-display text-xl text-white/40">
-           One guess only — choose wisely!
+           Solo tienes un voto. ¡Elige bien!
          </div>
       </div>
     );
@@ -141,7 +141,7 @@ export default function ControllerGuess({ room, player, players }: ControllerGue
   return (
     <div className="w-full space-y-6">
       <div className="space-y-2 text-center">
-        <h2 className="font-display text-2xl text-accent uppercase tracking-wider">Who Said It?</h2>
+        <h2 className="font-display text-2xl text-accent uppercase tracking-wider">¿Quién lo dijo?</h2>
         <div className="glass p-5 rounded-2xl border-white/10">
           <p className="text-white italic text-lg leading-relaxed">
             "{currentAnswer.answer_text}"
@@ -150,7 +150,7 @@ export default function ControllerGuess({ room, player, players }: ControllerGue
       </div>
 
       <div className="space-y-4">
-        <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground text-center block">TAP A NAME TO GUESS</label>
+        <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground text-center block">TOCA UN NOMBRE PARA VOTAR</label>
         <div className="grid grid-cols-2 gap-3">
           {players.filter(p => p.id !== player.id && !p.is_host).map((p) => {
             return (

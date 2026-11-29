@@ -64,14 +64,14 @@ export default function ScreenRoundResults({ room, players, answers, guesses }: 
     <div className="w-full max-w-6xl space-y-12">
       <div className="text-center space-y-4">
         <h2 className="font-display text-7xl gradient-text neon-text-purple tracking-tight uppercase">
-          ROUND {room.current_round} RESULTS
+          RONDA {room.current_round} RESULTADOS
         </h2>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         {/* Leaderboard */}
         <div className="glass p-8 rounded-[3rem] space-y-6">
-          <h3 className="font-display text-3xl uppercase tracking-wider ml-2">Leaderboard</h3>
+          <h3 className="font-display text-3xl uppercase tracking-wider ml-2">Tabla de posiciones</h3>
           <div className="space-y-3">
             {sortedPlayers.map((player, i) => {
               const rank = i + 1;
@@ -104,7 +104,7 @@ export default function ScreenRoundResults({ room, players, answers, guesses }: 
 
         {/* Who Said What */}
         <div className="space-y-6 overflow-y-auto max-h-[600px] pr-2">
-          <h3 className="font-display text-3xl uppercase tracking-wider ml-2">Who Said What</h3>
+          <h3 className="font-display text-3xl uppercase tracking-wider ml-2">Quién dijo qué</h3>
           <div className="space-y-4">
             {answers
               .filter(a => a.round_number === room.current_round)
@@ -125,7 +125,7 @@ export default function ScreenRoundResults({ room, players, answers, guesses }: 
                   <p className="font-medium text-white italic opacity-80">"{ans.answer_text}"</p>
                   <div className="flex items-center justify-between pt-4 border-t border-white/5">
                     <div className="flex items-center gap-3">
-                      <span className="text-[10px] uppercase font-bold text-muted-foreground mr-1">Author:</span>
+                      <span className="text-[10px] uppercase font-bold text-muted-foreground mr-1">Autor:</span>
                       <PlayerAvatar player={author} size="sm" showName />
                     </div>
                     <div className="flex -space-x-2">
@@ -138,7 +138,7 @@ export default function ScreenRoundResults({ room, players, answers, guesses }: 
                           </div>
                         );
                       })}
-                      {correctGuessers.length === 0 && <span className="text-[10px] text-pink-500 uppercase font-bold">Nobody guessed right!</span>}
+                      {correctGuessers.length === 0 && <span className="text-[10px] text-pink-500 uppercase font-bold">¡Nadie adivinó!</span>}
                     </div>
                   </div>
                 </motion.div>
@@ -154,11 +154,11 @@ export default function ScreenRoundResults({ room, players, answers, guesses }: 
             onClick={handleNextRound}
             className="bg-primary hover:bg-primary/90 text-white font-display text-4xl px-16 py-6 rounded-[2.5rem] transition-all shadow-xl hover:scale-105 active:scale-95 flex items-center justify-center gap-3 group neon-glow-purple"
           >
-            {room.current_round >= room.settings.num_rounds ? '🏆 See Final Results' : 'Next Round →'}
+            {room.current_round >= room.settings.num_rounds ? "🏆 Ver resultados finales" : "Siguiente ronda"}
           </button>
         ) : (
           <div className="flex items-center gap-3 bg-white/5 px-8 py-4 rounded-3xl border border-white/10 font-display text-2xl tracking-wide text-muted-foreground">
-            Waiting for host to continue...
+            Esperando a que el anfitrión continúe...
           </div>
         )}
       </div>

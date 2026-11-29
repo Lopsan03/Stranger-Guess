@@ -1,12 +1,12 @@
-# Single question + reflection mode
+# Plan del modo familiar
 
-1. Keep Classic mode and the existing QR/code, nickname, and avatar entry.
-2. Add a separate host setup: one text question and/or uploaded image, a reflection question, and a 30/60-second results slide.
-3. Host projects `/screen/CODE`; phones use `/play/CODE`. Freeze the participant order at start. Everyone gets the full 60 seconds to answer.
-4. Show submitted answers in participant order without names. Everyone except the author guesses. Reveal the author and vote distribution for 30 or 60 seconds.
-5. Show the question, answer, author, and reflection prompt. Pause without a timer while that author speaks. The host clicks Next person to continue. Finish with aggregate votes and all answers.
-6. Use persisted deadlines, transactional submissions and host transitions, visible errors, and safe refresh/rejoin behavior. Test missing answers, duplicate submissions, deadline expiry, and spectator screens.
-7. Run type checking, production build, automated logic tests, and multi-browser host/player tests; inspect phone and TV layouts.
-8. Publish verified code to GitHub `main`, inspect deployment status where available, and document precise setup and manual acceptance steps. Report any external verification blockers honestly.
-
-Confirmed: reflection is spoken, untimed, and advances manually. Graphs count attribution votes, not correct guesses or scores. Missing answers are skipped; those players can still vote.
+1. Conservar acceso por QR, código, nombre y avatar, con la interfaz en español de México.
+2. Cargar siempre las preguntas predeterminadas:
+   - ¿Qué es algo que te da ilusión aprender, hacer o volver a vivir?
+   - ¿Quieres compartir el porqué y cómo planeas hacerlo en 2027, y cómo podemos apoyarte?
+3. Permitir ajustes para una sala y restaurar los valores familiares. Usar 3 minutos para responder de forma predeterminada, con opciones de 1 y 5 minutos.
+4. Mostrar las respuestas por turnos sin nombre. Los demás votan por quien creen que escribió cada respuesta.
+5. Revelar el autor y la gráfica durante 30 o 60 segundos. Después mostrar la reflexión para conversar en persona, sin contador ni segunda respuesta escrita.
+6. Avanzar únicamente cuando el anfitrión pulse Siguiente persona. Terminar con los votos acumulados y las respuestas.
+7. Verificar recuperación al recargar, duplicados, ausencia de respuestas, acceso tardío, pantallas de celular y televisión, y funcionamiento del modo clásico.
+8. Publicar en main, comprobar Vercel producción y mantener la guía de pruebas en español.

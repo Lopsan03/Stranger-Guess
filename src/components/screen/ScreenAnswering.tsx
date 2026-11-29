@@ -49,8 +49,8 @@ export default function ScreenAnswering({ room, players, answers }: ScreenAnswer
   return (
     <div className="w-full max-w-5xl space-y-12 flex flex-col items-center">
       <div className="space-y-4 text-center">
-        <span className="text-[10px] uppercase font-bold tracking-[0.3em] text-muted-foreground opacity-60">Round {room.current_round}</span>
-        <h2 className="font-display text-6xl gradient-text tracking-tight uppercase">Answering Time</h2>
+        <span className="text-[10px] uppercase font-bold tracking-[0.3em] text-muted-foreground opacity-60">Ronda {room.current_round}</span>
+        <h2 className="font-display text-6xl gradient-text tracking-tight uppercase">Hora de responder</h2>
       </div>
 
       <div className="glass p-12 rounded-[2.5rem] w-full text-center relative border-white/10">
@@ -68,7 +68,7 @@ export default function ScreenAnswering({ room, players, answers }: ScreenAnswer
             
             <div className="space-y-4 text-left">
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground">Answers received</span>
+                <span className="text-[10px] uppercase font-bold text-muted-foreground">Respuestas recibidas</span>
                 <span className="font-display text-6xl text-white leading-none">
                   {answeredCount}<span className="text-white/20">/</span>{totalCount}
                 </span>
@@ -110,7 +110,7 @@ export default function ScreenAnswering({ room, players, answers }: ScreenAnswer
       </div>
 
       <p className="font-display text-2xl text-muted-foreground flex items-center gap-3 animate-pulse">
-        <span>📱</span> Type your answer on your phone!
+        <span>📱</span> ¡Escribe tu respuesta en el celular!
       </p>
     </div>
   );

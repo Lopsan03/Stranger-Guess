@@ -25,7 +25,7 @@ export default function SharedScreen() {
 
   useEffect(() => {
     if (!roomCode) return;
-    const failed = () => { setError('Could not sync the room. Check your connection and reload.'); setLoading(false); };
+    const failed = () => { setError("No pudimos sincronizar la sala. Revisa tu conexión y recarga la página."); setLoading(false); };
 
     // Subscribe to Room
     const roomQuery = query(collection(db, 'rooms'), where('room_code', '==', roomCode.toUpperCase()));
@@ -70,7 +70,7 @@ export default function SharedScreen() {
     };
   }, [roomCode, navigate]);
 
-  if (error) return <div role="alert" className="p-10 text-center">{error}<button className="reflection-button ml-4" onClick={() => location.reload()}>Reload</button></div>;
+  if (error) return <div role="alert" className="p-10 text-center">{error}<button className="reflection-button ml-4" onClick={() => location.reload()}>Recargar</button></div>;
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary" />
@@ -97,7 +97,7 @@ export default function SharedScreen() {
       case GameStatus.GAME_OVER:
         return <ScreenGameOver room={room} players={players} guesses={guesses} />;
       default:
-        return <div>Unknown Status: {room.status}</div>;
+        return <div>Estado desconocido: {room.status}</div>;
     }
   };
 

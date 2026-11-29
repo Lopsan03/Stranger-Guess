@@ -34,7 +34,7 @@ export default function ScreenReveal({ room, answers, players }: ScreenRevealPro
     return () => window.clearTimeout(timer);
   }, [isHost, room.id]);
 
-  if (!currentAnswer) return <div>Loading answer...</div>;
+  if (!currentAnswer) return <div>Cargando respuesta...</div>;
 
   return (
     <div className="w-full max-w-5xl space-y-12 flex flex-col items-center">
@@ -50,7 +50,7 @@ export default function ScreenReveal({ room, answers, players }: ScreenRevealPro
             />
           ))}
         </div>
-        <span className="text-[10px] uppercase font-bold tracking-[0.3em] text-muted-foreground opacity-60">Answer {room.current_answer_index + 1} of {totalAnswers}</span>
+        <span className="text-[10px] uppercase font-bold tracking-[0.3em] text-muted-foreground opacity-60">Respuesta {room.current_answer_index + 1} de {totalAnswers}</span>
       </div>
 
       <motion.div
@@ -72,20 +72,20 @@ export default function ScreenReveal({ room, answers, players }: ScreenRevealPro
 
       <div className="space-y-8 flex flex-col items-center">
         <h2 className="font-display text-6xl text-accent neon-text-cyan tracking-tighter uppercase animate-bounce">
-          WHO SAID THIS?
+          ¿QUIÉN DIJO ESTO?
         </h2>
 
         <div className="flex flex-col items-center gap-4">
           <div className="flex items-center gap-3 bg-white/5 px-8 py-4 rounded-3xl border border-white/10 font-display text-2xl tracking-wide text-muted-foreground">
-            <span className="animate-pulse">⏱️</span> Guessing phase will start automatically
+            <span className="animate-pulse">⏱️</span> La votación comenzará automáticamente
           </div>
           <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">
-            {isHost ? 'Preparing the next phase...' : 'Please wait while the game progresses'}
+            {isHost ? "Preparando la siguiente etapa..." : "Espera mientras continúa el juego"}
           </p>
         </div>
         
         <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.2em] flex items-center gap-2">
-          <span>📱</span> Select your guess on your phone!
+          <span>📱</span> ¡Elige tu respuesta en el celular!
         </p>
       </div>
     </div>

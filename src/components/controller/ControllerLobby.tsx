@@ -40,17 +40,17 @@ export default function ControllerLobby({ room, player, players }: ControllerLob
                 : "bg-primary hover:bg-primary/90 text-white"
             )}
           >
-            🚀 Start Game
+            🚀 Comenzar juego
           </button>
         ) : (
           <div className="inline-block bg-white/5 border border-white/10 rounded-2xl px-6 py-3 text-muted-foreground animate-pulse">
-            You're in! Waiting for host to start...
+            ¡Ya estás dentro! Esperando al anfitrión...
           </div>
         )}
       </div>
 
       <div className="glass w-full rounded-3xl p-6 space-y-4 overflow-hidden border-white/5">
-        <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground text-center block mb-2">Players ({players.length})</label>
+        <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground text-center block mb-2">Jugadores ({players.length})</label>
         <div className="flex flex-wrap justify-center gap-3">
           {players.map((p) => (
             <div key={p.id} className="relative">
@@ -62,7 +62,7 @@ export default function ControllerLobby({ room, player, players }: ControllerLob
       </div>
 
       <div className="flex items-center gap-3 text-muted-foreground font-medium opacity-60">
-        <span>👀</span> Watch the big screen!
+        <span>👀</span> ¡Mira la televisión!
       </div>
     </div>
   );

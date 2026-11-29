@@ -45,7 +45,7 @@ export default function ControllerAnswer({ room, player }: ControllerAnswerProps
   return (
     <div className="w-full space-y-6">
       <div className="space-y-2 text-center">
-        <h2 className="font-display text-2xl text-accent uppercase tracking-wider">Your Turn!</h2>
+        <h2 className="font-display text-2xl text-accent uppercase tracking-wider">¡Te toca!</h2>
         <div className="glass p-6 rounded-2xl border-white/10">
           <p className="text-white font-medium text-lg leading-snug">
             {room.current_question?.text}
@@ -58,7 +58,7 @@ export default function ControllerAnswer({ room, player }: ControllerAnswerProps
           <textarea
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
-            placeholder="Type your answer here..."
+            placeholder="Escribe tu respuesta aquí..."
             className="w-full h-40 bg-white/5 border border-white/10 rounded-2xl p-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all text-white placeholder:text-white/20 resize-none text-lg"
             maxLength={150}
           />
@@ -72,11 +72,11 @@ export default function ControllerAnswer({ room, player }: ControllerAnswerProps
           disabled={!answer.trim() || submitting}
           className="w-full bg-primary hover:bg-primary/90 disabled:opacity-30 text-white font-display text-2xl py-5 rounded-2xl transition-all shadow-xl flex items-center justify-center gap-3 group neon-glow-purple"
         >
-          {submitting ? 'Submitting...' : '📨 Submit Anonymously'}
+          {submitting ? "Enviando..." : "📨 Enviar respuesta anónima"}
         </button>
         
         <p className="text-center text-[10px] uppercase font-bold text-muted-foreground tracking-widest opacity-60">
-           Nobody will know it's you... for now 😏
+           Nadie sabrá que eres tú... por ahora 😏
         </p>
       </div>
     </div>

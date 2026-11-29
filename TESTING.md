@@ -1,33 +1,34 @@
-# Verification and manual test guide
+# Guía de pruebas
 
-## Automated verification (2026-11-29)
+## Recorrido para la reunión familiar
 
-- Five unit tests pass: deadline persistence/expiry, no reflection timer, stale phase detection, stable submission IDs, and attribution vote totals.
-- Live Firebase / Chrome test passes with one 1920×1080 host and three separate 390×844 phone contexts: image upload, local QR generation, joining, answering, duplicate answer/guess retries, refresh/rejoin, two complete voting/graph/discussion sequences, skipped answer, and final vote totals. No host JavaScript errors; no horizontal phone overflow.
-- A second live test passes using the real, unshortened 60-second deadline: text-only prompt, late join rejection, spectator display, host refresh without restarting, and zero-answer completion.
-- TV graph/reflection and phone screenshots were visually inspected. Test records were cleaned up.
-- Classic smoke test passes: create room, join two phones, start, submit an answer, and receive confirmation.
-- TypeScript checking and production build pass. Vite reports a large JavaScript chunk (about 1 MB before gzip).
-- Compatible dependency updates reduced the npm audit report from 17 findings to 6 (4 high, 2 moderate), remaining in the Firebase Node gRPC and unused Express dependency chains. No forced Firebase downgrade was applied.
-- Other test phases intentionally move persisted deadlines into the past for speed; the separate deadline test waits the full minute.
+Usa una computadora conectada a la televisión y al menos dos celulares. Para simular personas en una computadora, usa perfiles distintos del navegador; las pestañas normales comparten identidad.
 
-## Step-by-step acceptance test
+1. Abre **Una pregunta + reflexión**. Confirma las preguntas:
+   - ¿Qué es algo que te da ilusión aprender, hacer o volver a vivir?
+   - ¿Quieres compartir el porqué y cómo planeas hacerlo en 2027, y cómo podemos apoyarte?
+2. Verifica que el tiempo inicial sea **3 minutos**. Cambia una pregunta y pulsa **Restaurar preguntas de la familia**: debe volver al texto original. Al cerrar y crear otra sala también se recuperan los valores predeterminados.
+3. Crea la sala. Comprueba el código y QR. En cada celular busca la sala, escribe un nombre y entra. El botón para comenzar debe estar desactivado hasta que haya dos jugadores.
+4. Pulsa **Comenzar pregunta**. El contador debe empezar cerca de **3:00**, y la pregunta debe aparecer en televisión y celulares. La prueba rápida puede usar la opción de 1 minuto.
+5. Envía respuestas distintas. Recarga un celular: debe conservar su respuesta. Recarga la televisión: el contador no debe reiniciarse. Todos conservan el tiempo completo aunque ya hayan respondido.
+6. Al terminar el tiempo, comprueba que una respuesta aparezca sin nombre. Todos menos su autor votan una sola vez desde el celular durante 30 segundos.
+7. Comprueba que se muestre el autor y la gráfica de votos durante el tiempo elegido. Los números representan votos recibidos, no aciertos ni puntuación.
+8. Después aparece la pregunta para conversar. Confirma que no haya contador ni formulario para escribir otra respuesta. El autor habla con la familia en persona.
+9. Espera más de un minuto y recarga: debe seguir en la misma conversación. Solo el anfitrión puede pulsar **Siguiente persona** para continuar.
+10. Repite con las demás respuestas. Pulsa **Terminar conversación** al final y revisa la gráfica acumulada y la lista de respuestas.
 
-Use a laptop connected/mirrored to the TV and at least two phones. Desktop substitutes need separate browser profiles; normal tabs share player identity.
+## Casos adicionales
 
-1. Select **One question + reflection**. Enter a question and/or upload JPG/PNG/WebP. Edit the reflection prompt. Choose 30 or 60 seconds for the graph.
-2. Create the room. Confirm the code and QR appear. Select **Fullscreen**. The host facilitates and does not vote.
-3. On each phone, scan the QR or use **Join Game** with the code. Enter nickname and avatar. Confirm names appear on TV. Start stays disabled until two players join.
-4. Click **Start question**. Verify text/picture on TV and phones. Everyone gets the full 60 seconds even when all answers arrive early.
-5. Submit different answers. Refresh a phone: **Answer submitted** remains. Refresh the host: the timer continues rather than restarting. Rejoining the code restores progress.
-6. At expiry, an answer appears without its author. Everyone except the author guesses on their phone. Voting lasts 30 seconds, with one vote per player.
-7. The TV reveals the author and graph of votes received for that answer. Check counts against your votes. It stays for 30/60 seconds as configured. These are attribution votes, not correct-guess points.
-8. The reflection slide shows question, answer, author, and reflection prompt. **There is no timer.** The author speaks out loud. Wait over a minute and refresh: the same discussion must remain.
-9. The host clicks **Next person** when the speaker finishes. Repeat for each answer. Click **Finish reflection** after the final speaker.
-10. Verify aggregate graph and answer list. Two answers with two votes each should total four votes.
+- Deja una respuesta en blanco: se omite, pero esa persona todavía puede votar.
+- No envíes ninguna respuesta: debe aparecer un resultado vacío, sin bloquearse.
+- Una persona nueva intenta entrar después de comenzar: se rechaza. Quienes ya estaban pueden volver a entrar.
+- Abre la dirección de televisión en otro perfil: funciona como espectador y no puede avanzar la conversación.
+- Prueba una imagen válida, una imagen demasiado grande y un tipo no permitido. Comprueba los mensajes en español.
+- Revisa textos y botones en una pantalla de celular y en una televisión de 1920 × 1080.
+- En **Juego clásico**, crea una sala, conecta dos celulares, comienza y envía una respuesta. Las categorías, preguntas y controles también deben aparecer en español.
 
-Also check: leave an answer blank (skipped but that player can vote); submit no answers (clear empty result); try a new late join (rejected); open the TV URL in another profile (spectator, no Next button); check narrow phone and TV layouts. Unsupported/oversized images must show errors.
+## Cobertura automatizada
 
-Classic smoke check: **Start Game**, settings/avatar, two phones join, start, and verify original question and answer flow.
+Las pruebas verifican los valores predeterminados, la recuperación al recargar, votos duplicados, gráficas, conversación manual, ausencia de respuestas, rechazo de incorporaciones tardías y el recorrido básico del modo clásico. Una prueba espera un minuto real; las demás adelantan los vencimientos. Los registros de prueba se eliminan al terminar.
 
-Repeat these steps on the deployed HTTPS URL, including directly opening its QR link. Local checks do not establish the Vercel project connection or production branch.
+La compilación puede mostrar un aviso por el tamaño del archivo JavaScript. La auditoría previa detectó dependencias pendientes de actualizar en las cadenas de Firebase para Node y Express; no se realizó una actualización incompatible forzada.

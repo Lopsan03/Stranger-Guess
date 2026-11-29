@@ -18,7 +18,7 @@ export default function QRCode({ value, size = 150 }: QRCodeProps) {
   return (
     <div className="glass p-3 rounded-2xl inline-block shadow-2xl">
       {url ? (
-        <img src={url} alt="QR Code" width={size} height={size} className="rounded-lg" />
+        <img src={url} alt="Código QR" width={size} height={size} className="rounded-lg" />
       ) : (
         <div style={{ width: size, height: size }} className="bg-white/5 animate-pulse rounded-lg" />
       )}

@@ -6,7 +6,7 @@ export function secondsLeft(start: string, duration: number, now = Date.now()) {
 
 export function phaseDuration(room: GameRoom) {
   switch (room.reflection_phase) {
-    case 'answer': return 60;
+    case 'answer': return room.settings.answer_timer || 60;
     case 'guess': return room.settings.guess_timer;
     case 'reveal': return room.settings.results_timer || 30;
     case 'results': return room.settings.results_timer || 30;
@@ -26,5 +26,5 @@ export function answerId(room: GameRoom, playerId: string) {
 export function samePhase(a: GameRoom, b: GameRoom) {
   return a.status === b.status && a.current_round === b.current_round &&
     a.reflection_phase === b.reflection_phase && a.current_answer_index === b.current_answer_index &&
-    a.phase_started_at === b.phase_started_at;
+    (a.reflection_phase === 'discussion' || a.phase_started_at === b.phase_started_at);
 }

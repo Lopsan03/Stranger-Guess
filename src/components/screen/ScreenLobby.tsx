@@ -6,6 +6,7 @@ import { updateDoc, doc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { getPlayerData } from '../../lib/gameUtils';
 import { cn } from '../../lib/utils';
+import { categoryLabel } from '../../lib/familyDefaults';
 
 interface ScreenLobbyProps {
   room: GameRoom;
@@ -32,18 +33,18 @@ export default function ScreenLobby({ room, players }: ScreenLobbyProps) {
       {/* Left Column: Join Info */}
       <div className="lg:col-span-1 space-y-8 text-center lg:text-left order-2 lg:order-1">
         <div className="space-y-4">
-          <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1 block">Join the Game</label>
+          <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1 block">Únete al juego</label>
           <div className="flex flex-col items-center lg:items-start gap-6">
             <QRCode value={joinUrl} size={180} />
             <div className="space-y-1">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground opacity-60">Room Code</span>
+              <span className="text-[10px] uppercase font-bold text-muted-foreground opacity-60">Código de sala</span>
               <h2 className="font-display text-7xl neon-text-purple tracking-widest leading-none">{room.room_code}</h2>
             </div>
           </div>
         </div>
 
         <div className="space-y-2">
-          <span className="text-[10px] uppercase font-bold text-muted-foreground opacity-60">Scan QR or go to</span>
+          <span className="text-[10px] uppercase font-bold text-muted-foreground opacity-60">Escanea el QR o entra a</span>
           <p className="text-xs font-mono text-cyan-400 break-all">{joinUrl}</p>
         </div>
       </div>
@@ -54,12 +55,12 @@ export default function ScreenLobby({ room, players }: ScreenLobbyProps) {
           <h1 className="font-display text-7xl sm:text-8xl gradient-text neon-text-purple tracking-tight leading-none text-center lg:text-left">
             STRANGER GUESS
           </h1>
-          <p className="text-muted-foreground font-medium animate-pulse">Waiting for players to join...</p>
+          <p className="text-muted-foreground font-medium animate-pulse">Esperando a los jugadores...</p>
         </div>
 
         <div className="glass p-8 rounded-[2.5rem] space-y-8 relative overflow-hidden">
           <div className="absolute top-4 right-8">
-            <span className="text-[10px] uppercase font-bold text-muted-foreground">Players ({players.length})</span>
+            <span className="text-[10px] uppercase font-bold text-muted-foreground">Jugadores ({players.length})</span>
           </div>
 
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-6">
@@ -92,10 +93,10 @@ export default function ScreenLobby({ room, players }: ScreenLobbyProps) {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-8 border-t border-white/5">
             {[
-              { label: 'Rounds', value: room.settings.num_rounds },
-              { label: 'Category', value: room.settings.category },
-              { label: 'Answer Timer', value: `${room.settings.answer_timer}s` },
-              { label: 'Guess Timer', value: `${room.settings.guess_timer}s` }
+              { label: "Rondas", value: room.settings.num_rounds },
+              { label: "Categoría", value: categoryLabel(room.settings.category) },
+              { label: "Tiempo para responder", value: `${room.settings.answer_timer}s` },
+              { label: "Tiempo para adivinar", value: `${room.settings.guess_timer}s` }
             ].map((s, i) => (
               <div key={i} className="glass p-3 rounded-2xl flex flex-col items-center gap-1 border-white/5">
                 <span className="text-[9px] uppercase font-bold text-muted-foreground">{s.label}</span>
@@ -114,16 +115,16 @@ export default function ScreenLobby({ room, players }: ScreenLobbyProps) {
                   players.length < 2 && "opacity-50 cursor-not-allowed contrast-50 grayscale"
                 )}
               >
-                🚀 Start Game!
+                🚀 ¡Comenzar juego!
               </button>
             ) : (
               <div className="flex items-center gap-3 bg-white/5 px-8 py-4 rounded-3xl border border-white/10 font-display text-2xl tracking-wide text-muted-foreground">
                 <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-                Waiting for host to start...
+                Esperando a que el anfitrión comience...
               </div>
             )}
             {players.length < 2 && (
-              <p className="mt-4 text-[10px] uppercase font-bold text-pink-500 tracking-widest">Min. 2 players to start</p>
+              <p className="mt-4 text-[10px] uppercase font-bold text-pink-500 tracking-widest">Mínimo 2 jugadores para comenzar</p>
             )}
           </div>
         </div>

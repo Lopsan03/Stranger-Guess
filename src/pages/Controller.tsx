@@ -23,7 +23,7 @@ export default function Controller() {
 
   useEffect(() => {
     const pData = getPlayerData();
-    const failed = () => { setError('Could not sync your game. Check your connection and reload.'); setLoading(false); };
+    const failed = () => { setError("No pudimos sincronizar tu juego. Revisa tu conexión y recarga la página."); setLoading(false); };
     if (!roomCode || !pData || pData.roomCode !== roomCode.toUpperCase()) {
       setLoading(false);
       navigate('/');
@@ -78,10 +78,10 @@ export default function Controller() {
 
   useEffect(() => {
     if (!player || !room || room.settings.mode === 'reflection') return;
-    
+
     // Subscribe to my current round answer
     const answersQuery = query(
-      collection(db, 'answers'), 
+      collection(db, 'answers'),
       where('room_code', '==', room.room_code),
       where('player_id', '==', player.id),
       where('round_number', '==', room.current_round)
@@ -97,7 +97,7 @@ export default function Controller() {
     return () => unsubscribeAnswer();
   }, [player, room?.current_round]);
 
-  if (error) return <div role="alert" className="p-8 text-center space-y-4"><p>{error}</p><button className="reflection-button" onClick={() => location.reload()}>Reload</button></div>;
+  if (error) return <div role="alert" className="p-8 text-center space-y-4"><p>{error}</p><button className="reflection-button" onClick={() => location.reload()}>Recargar</button></div>;
   if (loading || !room || !player) return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-[#050508]">
       <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-primary" />
@@ -109,36 +109,36 @@ export default function Controller() {
     switch (room.status) {
       case GameStatus.LOBBY:
         return <ControllerLobby room={room} player={player} players={players} />;
-      
+
       case GameStatus.QUESTION:
-        return <ControllerWait message="Get ready!" subtitle="Watch the big screen for the question" />;
-      
+        return <ControllerWait message="¡Prepárate!" subtitle="Mira la pregunta en la televisión" />;
+
       case GameStatus.ANSWERING:
-        if (myAnswer) return <ControllerWait message="Answer submitted!" subtitle="Wait for everyone else..." emoji="📨" progress={`${room.answers_submitted}/${players.length}`} />;
+        if (myAnswer) return <ControllerWait message="¡Respuesta enviada!" subtitle="Espera a los demás..." emoji="📨" progress={`${room.answers_submitted}/${players.length}`} />;
         return <ControllerAnswer room={room} player={player} />;
-      
+
       case GameStatus.REVEALING:
-        return <ControllerWait message="Watch the screen!" subtitle="The answers are being revealed..." emoji="👀" />;
-      
+        return <ControllerWait message="¡Mira la televisión!" subtitle="Se están mostrando las respuestas..." emoji="👀" />;
+
       case GameStatus.GUESSING:
         // Need to check if I am the author of the CURRENT answer being guessed
         const currentAnswerId = room.current_answer_index;
         // In this phase, we need more info. Let's pass to component.
         return <ControllerGuess room={room} player={player} players={players} />;
-      
+
       case GameStatus.ROUND_RESULTS:
-        return <ControllerWait 
-          message="Round Results" 
-          subtitle={`Your score: ${player.score}`} 
+        return <ControllerWait
+          message="Resultados de la ronda"
+          subtitle={`Tu puntuación: ${player.score}`}
           emoji="🏆"
-          details={<div className="font-display text-4xl text-primary mt-4">+{player.round_score} pts</div>}
+          details={<div className="font-display text-4xl text-primary mt-4">+{player.round_score} puntos</div>}
         />;
-      
+
       case GameStatus.GAME_OVER:
-        return <ControllerWait message="Game Over!" subtitle="Check the big screen for the winners!" emoji="👑" />;
-        
+        return <ControllerWait message="¡Terminó el juego!" subtitle="¡Mira los resultados en la televisión!" emoji="👑" />;
+
       default:
-        return <div>Unknown Status</div>;
+        return <div>Estado desconocido</div>;
     }
   };
 
@@ -147,7 +147,7 @@ export default function Controller() {
       <div className="w-full flex items-center justify-between mb-8">
         <h1 className="font-display text-xl gradient-text tracking-tighter">STRANGER GUESS</h1>
         <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/10 uppercase text-[10px] font-bold tracking-widest text-white/60">
-           Room: <span className="text-primary">{room.room_code}</span>
+           Sala: <span className="text-primary">{room.room_code}</span>
         </div>
       </div>
 

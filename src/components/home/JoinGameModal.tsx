@@ -4,7 +4,7 @@ import { X, ArrowRight, Hash, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs, doc, getDoc, runTransaction } from 'firebase/firestore';
 import { db, authReady } from '../../lib/firebase';
-import { getSessionId, setPlayerData, handleFirestoreError } from '../../lib/gameUtils';
+import { getSessionId, gameErrorMessage, setPlayerData, handleFirestoreError } from '../../lib/gameUtils';
 import { PlayerStatus, OperationType } from '../../types';
 import AvatarPicker from '../shared/AvatarPicker';
 import { cn } from '../../lib/utils';
@@ -37,9 +37,9 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
       } catch (err) {
         handleFirestoreError(err, OperationType.GET, 'rooms');
       }
-      
+
       if (!snap || snap.empty) {
-        setError('Room not found! Check the code.');
+        setError("No encontramos la sala. Revisa el código.");
       } else {
         const roomData = snap.docs[0].data();
         const existing = await getDoc(doc(db, 'players', `${getSessionId()}_${code.toUpperCase()}`));
@@ -48,15 +48,15 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
           setPlayerData({ playerId: existing.id, sessionId: getSessionId(), roomCode: code.toUpperCase(), isHost: p.is_host });
           navigate(`/${p.is_host ? 'screen' : 'play'}/${code.toUpperCase()}`);
         } else if (roomData.status === 'game_over') {
-          setError('This game has already ended.');
+          setError("Este juego ya terminó.");
         } else if (roomData.settings?.mode === 'reflection' && roomData.status !== 'lobby') {
-          setError('This question has started. Join the next room when the host creates it.');
+          setError("La pregunta ya comenzó. Podrás entrar a la siguiente sala que cree el anfitrión.");
         } else {
           setStep(2);
         }
       }
     } catch (err) {
-      setError('Something went wrong. Try again.');
+      setError("Algo salió mal. Inténtalo de nuevo.");
     } finally {
       setLoading(false);
     }
@@ -70,22 +70,22 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
       await authReady;
       const sessionId = getSessionId();
       const codeUpper = code.toUpperCase();
-      
+
       let playerId = `${sessionId}_${codeUpper}`;
       const playerRef = doc(db, 'players', playerId);
-      
+
       try {
         await runTransaction(db, async tx => {
           const existing = await tx.get(playerRef);
           const roomRef = doc(db, 'rooms', codeUpper);
           const room = await tx.get(roomRef);
-          if (!room.exists()) throw new Error('This room no longer exists.');
+          if (!room.exists()) throw new Error("Esta sala ya no existe.");
           if (existing.exists()) {
-            if (existing.data().status === PlayerStatus.KICKED) throw new Error('You cannot rejoin this room.');
+            if (existing.data().status === PlayerStatus.KICKED) throw new Error("No puedes volver a entrar a esta sala.");
             return;
           }
-          if (room.data().settings?.mode === 'reflection' && room.data().status !== 'lobby') throw new Error('This question has already started.');
-          if (room.data().status === 'game_over') throw new Error('This game has ended.');
+          if (room.data().settings?.mode === 'reflection' && room.data().status !== 'lobby') throw new Error("Esta pregunta ya comenzó.");
+          if (room.data().status === 'game_over') throw new Error("Este juego ya terminó.");
           tx.set(playerRef, {
           room_code: codeUpper,
           nickname: nickname.trim(),
@@ -114,7 +114,7 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
 
       navigate(`/play/${codeUpper}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to join game.');
+      setError(gameErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -122,15 +122,15 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm" 
+        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
       />
 
-      <motion.div 
+      <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
@@ -139,7 +139,7 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
         <div className="p-8 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-4xl gradient-text tracking-tight uppercase">
-              JOIN GAME
+              UNIRSE AL JUEGO
             </h2>
             <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-full transition-colors">
               <X className="w-6 h-6 text-muted-foreground" />
@@ -148,7 +148,7 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
 
           <AnimatePresence mode="wait">
             {step === 1 ? (
-              <motion.div 
+              <motion.div
                 key="step1"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -156,13 +156,13 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
                 className="space-y-6"
               >
                 <div className="space-y-2">
-                  <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Enter Room Code</label>
+                  <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Código de la sala</label>
                   <div className="relative">
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       value={code}
                       onChange={(e) => setCode(e.target.value.toUpperCase())}
-                      placeholder="XXXXXX" 
+                      placeholder="XXXXXX"
                       className="w-full bg-white/5 border border-white/10 rounded-2xl py-6 text-center text-4xl font-display tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all text-white placeholder:text-white/10"
                       maxLength={6}
                     />
@@ -170,16 +170,16 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
                   {error && <p className="text-destructive text-xs text-center font-medium">{error}</p>}
                 </div>
 
-                <button 
+                <button
                   disabled={code.length !== 6 || loading}
                   onClick={validateCode}
                   className="w-full bg-accent text-white font-display text-2xl py-4 rounded-2xl transition-all shadow-xl hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 group neon-glow-cyan"
                 >
-                  {loading ? 'Searching...' : '🎯 Find Game'}
+                  {loading ? "Buscando..." : "🎯 Buscar sala"}
                 </button>
               </motion.div>
             ) : (
-              <motion.div 
+              <motion.div
                 key="step2"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -188,21 +188,21 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
               >
                 {error && <p role="alert" className="text-rose-300">{error}</p>}
                 <div className="space-y-2">
-                  <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Your Nickname</label>
+                  <label className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground ml-1">Tu nombre o apodo</label>
                   <div className="relative">
                     <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
-                      placeholder="Enter your name..." 
+                      placeholder="Escribe tu nombre..."
                       className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all text-white placeholder:text-white/20"
                       maxLength={16}
                     />
                   </div>
                 </div>
 
-                <AvatarPicker 
+                <AvatarPicker
                   selectedColor={avatarColor}
                   selectedIcon={avatarIcon}
                   onColorChange={setAvatarColor}
@@ -210,12 +210,12 @@ export default function JoinGameModal({ onClose, initialCode = '' }: JoinGameMod
                   nickname={nickname}
                 />
 
-                <button 
+                <button
                   onClick={handleJoin}
                   disabled={loading || !nickname.trim()}
                   className="w-full bg-accent text-white font-display text-2xl py-5 rounded-2xl transition-all shadow-xl hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 group neon-glow-cyan"
                 >
-                  {loading ? 'Joining...' : '🎉 Join Game!'}
+                  {loading ? "Entrando..." : "🎉 ¡Entrar al juego!"}
                 </button>
               </motion.div>
             )}

@@ -28,7 +28,7 @@ export default function ControllerWait({ message, subtitle, emoji = '⏳', detai
       {progress && (
         <div className="flex flex-col items-center gap-2">
            <div className="font-display text-5xl text-primary neon-text-purple">{progress}</div>
-           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Answered</span>
+           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Respuestas recibidas</span>
         </div>
       )}
 
@@ -36,7 +36,7 @@ export default function ControllerWait({ message, subtitle, emoji = '⏳', detai
 
       <div className="flex items-center gap-3 bg-white/5 py-3 px-6 rounded-full border border-white/10">
         <span className="text-muted-foreground text-sm flex items-center gap-2">
-           <span className="animate-pulse">👀</span> Watch the big screen!
+           <span className="animate-pulse">👀</span> ¡Mira la televisión!
         </span>
       </div>
     </div>

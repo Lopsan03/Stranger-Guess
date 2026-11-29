@@ -109,8 +109,8 @@ export default function ScreenGuessing({ room, answers, players, guesses }: Scre
     return (
       <div className="w-full min-h-[60vh] flex items-center justify-center">
         <div className="text-center">
-          <p className="font-display text-3xl text-white mb-3">Loading the current answer...</p>
-          <p className="text-muted-foreground">Please wait while we sync the game state.</p>
+          <p className="font-display text-3xl text-white mb-3">Cargando la respuesta actual...</p>
+          <p className="text-muted-foreground">Espera mientras sincronizamos el juego.</p>
         </div>
       </div>
     );
@@ -120,7 +120,7 @@ export default function ScreenGuessing({ room, answers, players, guesses }: Scre
     <div className="w-full max-w-5xl space-y-12 flex flex-col items-center">
       <div className="space-y-4 text-center">
         <h2 className="font-display text-6xl text-accent neon-text-cyan tracking-tighter uppercase">
-          WHO SAID IT?
+          ¿QUIÉN LO DIJO?
         </h2>
       </div>
 
@@ -143,7 +143,7 @@ export default function ScreenGuessing({ room, answers, players, guesses }: Scre
               size="md"
             />
             <div className="space-y-1">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground mr-6">Guesses in</span>
+              <span className="text-[10px] uppercase font-bold text-muted-foreground mr-6">Votos recibidos</span>
               <div className="font-display text-5xl text-white">
                 {guessedCount}<span className="text-white/20">/</span>{totalGuessers}
               </div>
@@ -180,11 +180,11 @@ export default function ScreenGuessing({ room, answers, players, guesses }: Scre
             onClick={handleGuessingComplete}
             className="bg-white/5 border border-white/10 hover:bg-white/10 text-white font-display text-xl px-10 py-3 rounded-2xl transition-all"
           >
-            Skip to Reveal →
+            Mostrar resultados
           </button>
         )}
         <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.2em] flex items-center gap-2 animate-pulse">
-           Lock in your guess on your phone!
+           ¡Registra tu voto en el celular!
         </p>
       </div>
     </div>

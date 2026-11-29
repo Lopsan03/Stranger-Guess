@@ -17,6 +17,13 @@ export const AVATAR_COLORS = {
 
 export const AVATAR_ICONS = ['😎', '🔥', '👻', '🤠', '🦊', '🐉', '🦋', '⚡', '🌙', '💎', '🎭', '🦁'];
 
+export function gameErrorMessage(error: unknown): string {
+  if (error && typeof error === 'object' && 'code' in error) {
+    return 'No pudimos completar la operación. Revisa tu conexión e inténtalo de nuevo.';
+  }
+  return error instanceof Error ? error.message : 'Algo salió mal. Inténtalo de nuevo.';
+}
+
 export function generateRoomCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let result = '';
